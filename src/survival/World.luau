@@ -1,4 +1,5 @@
 --!strict
+local Events=require(game:GetService("ReplicatedStorage").Shared.Events)
 local Inventory = require(script.Parent.Inventory)
 local Island = require(game:GetService("ReplicatedStorage").Shared.Island)
 local v = Vector3.new
@@ -77,6 +78,20 @@ local function resource(tile: Part, base: CFrame, item: string)
 		claimed = true
 		player:SetAttribute("Aviso","+ "..item)
 		root:Destroy()
+		if item=="Madera" or item=="Mango" or item=="Coco" then
+			workspace:SetAttribute("Hostility",Events.change(workspace:GetAttribute("Hostility") or 0,false))
+			local plant=Instance.new("ProximityPrompt",tile)
+			plant.ActionText="Replantar · 1 fibra"
+			plant.RequiresLineOfSight=false
+			plant.Triggered:Connect(function(user)
+				local h=user.Character and user.Character:FindFirstChildOfClass("Humanoid")
+				if not plant.Parent or not h or h.Health<=0 or not h.RootPart or (h.RootPart.Position-base.Position).Magnitude>10 then return end
+				if not Inventory.trade(user,{Fibra=1},nil) then return end
+				plant:Destroy()
+				workspace:SetAttribute("Hostility",Events.change(workspace:GetAttribute("Hostility"),true))
+				resource(tile,base,item)
+			end)
+		end
 	end)
 end
 

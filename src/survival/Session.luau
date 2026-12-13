@@ -41,6 +41,9 @@ function S.tick(dark:boolean)
 		local moving = h.RootPart.AssemblyLinearVelocity.Magnitude > 1
 		local f,w,e,m,speed = V.tick(p:GetAttribute("Hambre"),p:GetAttribute("Agua"),
 			p:GetAttribute("Energía"),p:GetAttribute("Cordura"),moving and p:GetAttribute("Correr"),dark)
+		local weather=workspace:GetAttribute("Weather")
+		if weather=="Lluvia" then w=math.min(100,w+0.45) end
+		if weather=="Aurora" then m=math.min(100,m+0.6) end
 		p:SetAttribute("Hambre",f)
 		p:SetAttribute("Agua",w)
 		p:SetAttribute("Energía",e)

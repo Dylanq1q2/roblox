@@ -1,4 +1,5 @@
 --!strict
+local Events=require(game:GetService("ReplicatedStorage").Shared.Events)
 local Creatures=require(script.Parent.Creatures)
 local Session = require(script.Parent.Session)
 local previous = -1
@@ -10,6 +11,9 @@ local start = workspace:GetServerTimeNow()
 while true do
 	local elapsed = math.floor(workspace:GetServerTimeNow() - start)
 	local cycle, phase, left = Rules.phase(elapsed)
+	local weather=Events.weather(workspace:GetAttribute("IslandSeed"),cycle)
+	workspace:SetAttribute("Weather",weather)
+	lighting.FogEnd=if weather=="Niebla" then 92 else 900
 	workspace:SetAttribute("Cycle", cycle)
 	workspace:SetAttribute("Phase", phase)
 	workspace:SetAttribute("SecondsLeft", left)

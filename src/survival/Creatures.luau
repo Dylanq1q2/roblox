@@ -87,7 +87,7 @@ function C.tick(n:number,dark:boolean,second:number)
 			local h=S.body(target)
 			if mob.Name=="Sombra" then
 				target:SetAttribute("Cordura",math.max(0,(target:GetAttribute("Cordura") or 100)-8))
-			elseif h then h:TakeDamage(if mob.Name=="Guardián" then 10 else 4) end
+			elseif h then h:TakeDamage((if mob.Name=="Guardián" then 10 else 4)*(if workspace:GetAttribute("Weather")=="Luna roja" then 1.5 else 1)) end
 		end
 	end
 end
