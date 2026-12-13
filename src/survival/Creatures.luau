@@ -21,10 +21,13 @@ local function spawnMob(name:string,pos:Vector3,color:Color3,boss:boolean)
 		eye.Size=Vector3.new(0.7,0.4,0.4)
 		eye.Material=Enum.Material.Neon
 		eye.Color=Color3.fromRGB(90,255,214)
-		eye.Anchored=true
+		eye.Anchored=false
 		eye.CanCollide=false
 		eye.CFrame=mob.CFrame*CFrame.new(side,0.6,-mob.Size.Z/2)
 		eye.Parent=mob
+		local joint=Instance.new("WeldConstraint",eye)
+		joint.Part0=mob
+		joint.Part1=eye
 	end
 	active[mob]=E.hp(boss,#players:GetPlayers())
 	local prompt=Instance.new("ProximityPrompt",mob)
@@ -82,7 +85,8 @@ function C.tick(n:number,dark:boolean,second:number)
 		if not target then continue end
 		if distance>6 then
 			local pos=mob.Position+delta.Unit*math.min(distance-5,if mob.Name=="Cangrejo" then 3 else 6)
-			mob:PivotTo(CFrame.lookAt(pos,pos+delta))
+			local goal=CFrame.lookAt(pos,pos+delta)
+			game:GetService("TweenService"):Create(mob,TweenInfo.new(0.9,Enum.EasingStyle.Linear),{CFrame=goal}):Play()
 		elseif second%2==0 then
 			local h=S.body(target)
 			if mob.Name=="Sombra" then
