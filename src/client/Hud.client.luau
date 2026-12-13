@@ -110,7 +110,11 @@ local function preview()
 		ghost.Parent=workspace
 	end
 end
+local clock=button(ui,"",0,6,202,function() end)
+clock.Position=UDim2.new(0.5,-101,0,6)
 while task.wait(0.2) do
+	local left=workspace:GetAttribute("SecondsLeft") or 0
+	clock.Text=string.format("%s %d   %02d:%02d",workspace:GetAttribute("Phase") or "",workspace:GetAttribute("Cycle") or 1,math.floor(left/60),left%60)
 	preview()
 	for i,b in slots do
 		b.Text=player:GetAttribute("Slot"..i) or tostring(i)

@@ -12,7 +12,8 @@ while true do
 	workspace:SetAttribute("Cycle", cycle)
 	workspace:SetAttribute("Phase", phase)
 	workspace:SetAttribute("SecondsLeft", left)
-	lighting.ClockTime = if phase == "Noche" then 0 elseif phase == "Atardecer" then 18 else 10
+	lighting.ClockTime = Rules.hour(elapsed)
+	lighting.OutdoorAmbient = if phase=="Noche" then Color3.fromRGB(66,83,127) else Color3.fromRGB(161,157,150)
 	if left == 0 then break end
 	if elapsed ~= previous then Session.tick(phase == "Noche") previous = elapsed end
 	task.wait(0.25)

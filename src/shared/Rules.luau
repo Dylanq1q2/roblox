@@ -30,4 +30,11 @@ function Rules.hostility(value: number): string
 	return "Despertar"
 end
 
+function Rules.hour(t:number):number
+	local s=t%Rules.period
+	if s<150 then return 6+s*11/150 end
+	if s<165 then return 17+(s-150)*2/15 end
+	return (19+(s-165)*11/75)%24
+end
+
 return table.freeze(Rules)
