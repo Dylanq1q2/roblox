@@ -1,0 +1,35 @@
+{
+  "name": "WildlandsSurvival",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Main": {
+        "$path": "src/survival"
+      }
+    },
+    "Workspace": {
+      "Spawn": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            24,
+            1,
+            24
+          ],
+          "Position": [
+            0,
+            0,
+            0
+          ],
+          "Neutral": true
+        }
+      }
+    }
+  }
+}

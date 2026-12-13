@@ -1,0 +1,33 @@
+--!strict
+local Rules = {}
+Rules.capacity = 4
+Rules.nights = 5
+Rules.day = 150
+Rules.dusk = 15
+Rules.night = 75
+Rules.period = Rules.day + Rules.dusk + Rules.night
+
+function Rules.phase(elapsed: number): (number, string, number)
+	assert(elapsed >= 0)
+	local cycle = math.floor(elapsed / Rules.period) + 1
+	local offset = elapsed % Rules.period
+	if cycle > Rules.nights then
+		return Rules.nights, "Fin del ciclo", 0
+	elseif offset < Rules.day then
+		return cycle, "Día", Rules.day - offset
+	elseif offset < Rules.day + Rules.dusk then
+		return cycle, "Atardecer", Rules.day + Rules.dusk - offset
+	end
+	return cycle, "Noche", Rules.period - offset
+end
+
+function Rules.hostility(value: number): string
+	local percent = math.clamp(math.floor(value), 0, 100)
+	if percent <= 20 then return "Tranquila" end
+	if percent <= 40 then return "Inquieta" end
+	if percent <= 60 then return "Agresiva" end
+	if percent <= 80 then return "Corrupta" end
+	return "Despertar"
+end
+
+return table.freeze(Rules)
