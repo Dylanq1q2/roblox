@@ -34,3 +34,9 @@ assert(Roles.next("Médico")=="Superviviente" and Roles.speed("Explorador",16)==
 assert(Profile.buy(initial,"kit")==initial)
 local paid=Profile.buy(won,"kit")
 assert(paid.coins==80 and Profile.buy(paid,"kit").coins==80)
+local layout=require("../src/shared/Layout")
+for _,size in {{320,560},{667,300},{1024,768},{390,844},{600,320}} do
+	local scale=layout(size[1],size[2],true,true)
+	assert(384*scale<=size[1]+0.01 and 348*scale<=size[2]+0.01)
+end
+print("Reglas del prototipo y dimensiones verificadas")

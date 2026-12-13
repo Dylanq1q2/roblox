@@ -2,10 +2,14 @@
 local player = game:GetService("Players").LocalPlayer
 local storage = game:GetService("ReplicatedStorage")
 local action = storage:WaitForChild("Action") :: RemoteEvent
-local ui = Instance.new("ScreenGui")
-ui.Name = "Wildlands"
-ui.ResetOnSpawn = false
-ui.Parent = player:WaitForChild("PlayerGui")
+local screen = Instance.new("ScreenGui")
+screen.Name = "Wildlands"
+screen.ResetOnSpawn = false
+screen.Parent = player:WaitForChild("PlayerGui")
+local ui=Instance.new("Frame",screen)
+ui.BackgroundTransparency=1
+local scale=Instance.new("UIScale",ui)
+local layout=require(storage.Shared.Layout)
 local function panel(parent: Instance,x:number,y:number,w:number,h:number)
 	local frame = Instance.new("Frame")
 	frame.Position = UDim2.fromOffset(x,y)
@@ -96,7 +100,7 @@ local recipe=button(menu,"",46,216,268,function()
 end)
 recipe.TextSize=12
 local function preview()
-	ghost.Parent=nil
+	if not menu.Visible or plan<=7 then ghost.Parent=nil end
 	if not menu.Visible then return end
 	local cost={}
 	for k,n in plans.cost[plan] do table.insert(cost,n.." "..k) end
@@ -117,6 +121,8 @@ status.Position=UDim2.new(0.5,-120,0,42)
 local rules=require(storage.Shared.Rules)
 local port=button(ui,"",0,6,364,function() end)
 port.Position=UDim2.new(0.5,-182,0,6)
+local objective=button(ui,"",0,0,352,function() end)
+objective.Position=UDim2.new(0.5,-176,1,-42)
 local score=button(ui,"",0,42,320,function() end)
 score.Position=UDim2.new(0.5,-160,0,42)
 local roleButton=button(ui,"",0,80,190,function()
@@ -135,6 +141,7 @@ pet.Color=Color3.fromRGB(100,246,188)
 pet.Size=Vector3.one*0.8
 Instance.new("PointLight",pet)
 local markers:{Highlight}={}
+local refresh=0
 local function updateRole(playing:boolean)
 	local now=workspace:GetServerTimeNow()
 	local role=player:GetAttribute("Role") or "Superviviente"
@@ -147,6 +154,8 @@ local function updateRole(playing:boolean)
 		pet.Position=char:GetPivot().Position+Vector3.new(2,2+math.sin(now*3),1)
 		pet.Parent=workspace
 	else pet.Parent=nil end
+	if now<refresh then return end
+	refresh=now+1
 	for _,mark in markers do mark:Destroy() end
 	table.clear(markers)
 	local island=workspace:FindFirstChild("Isla")
@@ -163,16 +172,27 @@ local supply=button(ui,"",0,156,244,function() action:FireServer("Supply") end)
 supply.Position=UDim2.new(0.5,-122,0,156)
 while task.wait(0.2) do
 	local playing=player:GetAttribute("Playing")==true
+	local size=screen.AbsoluteSize
+	local factor=math.max(0.1,layout(size.X,size.Y,playing,menu.Visible))
+	scale.Scale=factor
+	ui.Size=UDim2.fromOffset(size.X/factor,size.Y/factor)
+	local narrow=playing and size.X<600
+	clock.Position=if narrow then UDim2.fromOffset(196,42) else UDim2.new(0.5,-101,0,6)
+	status.Position=if narrow then UDim2.fromOffset(196,78) else UDim2.new(0.5,-120,0,42)
+	roleButton.Position=if narrow then UDim2.fromOffset(196,114) else UDim2.new(0.5,-95,0,80)
+	roleButton.Visible=not menu.Visible
 	updateRole(playing)
+	objective.Visible=playing and not menu.Visible
+	objective.Text="Vidas "..(player:GetAttribute("Lives") or 0).." · "..(if workspace:GetAttribute("Beacon") then "Baliza activa · espera al amanecer" elseif workspace:GetAttribute("Core") then "Construye la baliza desde la mochila" else "Repele al Guardián en la noche 5")
 	supply.Visible=not playing
 	supply.Text=if player:GetAttribute("Supply") then "Kit listo" else "Agua y vendaje · 20 monedas"
 	port.Visible=not playing
 	score.Visible=not playing
 	score.Text=string.format("%d monedas · %d XP · %d victorias · récord %d",player:GetAttribute("Coins") or 0,player:GetAttribute("XP") or 0,player:GetAttribute("Wins") or 0,player:GetAttribute("Best") or 0)
-	hud.Visible=playing
+	hud.Visible=playing and not menu.Visible
 	toggle.Visible=playing
-	clock.Visible=playing
-	status.Visible=playing
+	clock.Visible=playing and not menu.Visible
+	status.Visible=playing and not menu.Visible
 	if not playing then menu.Visible=false end
 	port.Text=(player:GetAttribute("Result") or "Puerto").." · "..(if player:GetAttribute("Queued") then "Salida en "..(workspace:GetAttribute("Boarding") or 10) elseif workspace:GetAttribute("Phase")=="Puerto" then "Embarca en el mostrador verde" else "Partida en curso")
 	local anger=workspace:GetAttribute("Hostility") or 0
@@ -191,7 +211,7 @@ while task.wait(0.2) do
 		bar.Size = UDim2.fromScale(math.clamp(value/100,0,1),1)
 		labels[k].Text = k.."  "..math.ceil(value)
 	end
-	local running = player:GetAttribute("Correr")
+	local running = playing and player:GetAttribute("Correr")
 	sprint.Text = if running then "Caminar" else "Correr"
 	local camera = workspace.CurrentCamera
 	if camera then camera.FieldOfView = if running then 76 else 70 end

@@ -2,13 +2,14 @@
 local P=require(game:GetService("ReplicatedStorage").Shared.Plans)
 local I=require(script.Parent.Inventory)
 local occupied:{[string]:boolean}={}
+workspace:GetAttributeChangedSignal("Round"):Connect(function() table.clear(occupied) end)
 local function interact(part:Part,name:string,fn:(Player)->())
 	local prompt=Instance.new("ProximityPrompt")
 	prompt.ActionText=name
 	prompt.Parent=part
 	prompt.Triggered:Connect(function(p)
 		local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-		if h and h.Health>0 and h.RootPart and (h.RootPart.Position-part.Position).Magnitude<=10 then fn(p) end
+		if p:GetAttribute("Playing") and h and h.Health>0 and h.RootPart and (h.RootPart.Position-part.Position).Magnitude<=10 then fn(p) end
 	end)
 end
 return function(p:Player,root:BasePart,i:any,pos:any,r:any)

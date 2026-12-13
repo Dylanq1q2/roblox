@@ -1,11 +1,12 @@
 --!strict
-local Progress=require(script.Parent.Progress)
 local shared=game:GetService("ReplicatedStorage").Shared
 local Events=require(shared.Events)
 local Rules=require(shared.Rules)
 local Match=require(shared.Match)
 local Creatures=require(script.Parent.Creatures)
 local Session=require(script.Parent.Session)
+local Progress=require(script.Parent.Progress)
+require(script.Parent.Roles)
 local Port=require(script.Parent.Port)
 local generateWorld=require(script.Parent.World)
 local lighting=game:GetService("Lighting")

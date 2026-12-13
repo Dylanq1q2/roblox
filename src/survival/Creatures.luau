@@ -5,6 +5,7 @@ local players=game:GetService("Players")
 local C={}
 local active:{[Part]:number}={}
 local cooldown:{[Player]:number}={}
+players.PlayerRemoving:Connect(function(p) cooldown[p]=nil end)
 local summoned=false
 local wave=0
 local function spawnMob(name:string,pos:Vector3,color:Color3,boss:boolean)
