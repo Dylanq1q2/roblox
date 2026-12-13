@@ -79,7 +79,39 @@ game:GetService("UserInputService").InputBegan:Connect(function(input,used)
 	if n>=1 and n<=5 then action:FireServer("Slot",n) end
 	if input.KeyCode==Enum.KeyCode.B or input.KeyCode==Enum.KeyCode.ButtonY then menu.Visible=not menu.Visible end
 end)
+local plans=require(storage.Shared.Plans)
+local plan,rotation=1,0
+local ghost=Instance.new("Part")
+ghost.Anchored=true
+ghost.CanCollide=false
+ghost.CanQuery=false
+ghost.Transparency=0.5
+ghost.Color=Color3.fromHex("53E4CA")
+local function change(step:number) plan=(plan-1+step)%#plans.names+1 end
+button(menu,"‹",8,216,36,function() change(-1) end)
+button(menu,"›",316,216,44,function() change(1) end)
+button(menu,"Girar",228,184,132,function() rotation=(rotation+1)%4 end)
+local recipe=button(menu,"",46,216,268,function()
+	action:FireServer("Plan",plan,ghost.Position,rotation)
+end)
+recipe.TextSize=12
+local function preview()
+	ghost.Parent=nil
+	if not menu.Visible then return end
+	local cost={}
+	for k,n in plans.cost[plan] do table.insert(cost,n.." "..k) end
+	recipe.Text=plans.names[plan].." · "..table.concat(cost," + ")
+	local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if plan>7 and root and root:IsA("BasePart") then
+		local pos=root.Position+root.CFrame.LookVector*11
+		local d=plans.shape[plan-7]
+		ghost.Size=Vector3.new(d[1],d[2],d[3])
+		ghost.CFrame=CFrame.new(plans.snap(pos.X),d[4],plans.snap(pos.Z))*CFrame.Angles(0,rotation*math.pi/2,if plan==12 then math.rad(23) else 0)
+		ghost.Parent=workspace
+	end
+end
 while task.wait(0.2) do
+	preview()
 	for i,b in slots do
 		b.Text=player:GetAttribute("Slot"..i) or tostring(i)
 		b.BackgroundColor3=Color3.fromHex(if selected==i then "287D74" else "17414A")

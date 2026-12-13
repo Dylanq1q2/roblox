@@ -1,4 +1,5 @@
 --!strict
+local build=require(script.Parent.Build)
 local Inventory = require(script.Parent.Inventory)
 local Players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
@@ -22,11 +23,12 @@ function S.body(p: Player): Humanoid?
 	return if h and h.Health > 0 and h.RootPart then h else nil
 end
 
-remote.OnServerEvent:Connect(function(p, action, arg, target)
+remote.OnServerEvent:Connect(function(p, action, arg, target, rotation)
 	if not S.body(p) or not p:GetAttribute("Agua") then return end
 	if os.clock() - (last[p] or -1) < 0.12 then return end
 	last[p] = os.clock()
 	local h = S.body(p)
+	if h and h.RootPart and action=="Plan" then build(p,h.RootPart,arg,target,rotation) end
 	if h and action == "Slot" then Inventory.use(p,h,arg,target) end
 	if action == "Correr" then p:SetAttribute("Correr",not p:GetAttribute("Correr")) end
 end)

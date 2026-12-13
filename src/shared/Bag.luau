@@ -10,7 +10,7 @@ function B.trade(bag:Bag, cost:Cost, output:string?):boolean
 		for _=1,n do
 			local found = false
 			for i=1,20 do
-				if nextBag[i]==name then nextBag[i]=nil found=true break end
+				if nextBag[i]==name then nextBag[i]=nil; found=true; break end
 			end
 			if not found then return false end
 		end

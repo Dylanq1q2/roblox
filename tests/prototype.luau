@@ -10,3 +10,6 @@ for _,item in B.items do assert(B.trade(bag,{},item)) end
 assert(#bag==20 and not B.trade(bag,{},"Fibra"))
 assert(not B.trade(bag,{Fibra=2},"Cuerda") and bag[3]=="Fibra")
 assert(B.trade(bag,{Fibra=1},"Cuerda") and bag[3]=="Cuerda")
+local P=require("../src/shared/Plans")
+assert(#P.shape==10 and #P.cost==17 and not P.valid(0/0) and P.snap(9)==8)
+assert(B.trade({"Fibra","Fibra"},P.cost[1],P.names[1]))
