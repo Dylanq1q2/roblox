@@ -19,6 +19,7 @@ function S.start(p: Player)
 end
 
 function S.body(p: Player): Humanoid?
+	if not p:GetAttribute("Playing") then return nil end
 	local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 	return if h and h.Health > 0 and h.RootPart then h else nil
 end

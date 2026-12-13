@@ -62,7 +62,7 @@ function C.tick(n:number,dark:boolean,second:number)
 		wave=n
 		local seen:{[string]:boolean}={}
 		for _,tile in workspace.Isla:GetChildren() do
-			if not tile:IsA("BasePart") or seen[tile.Name] then continue end
+			if not table.find({"Playa","Bosque tropical","Pantano"},tile.Name) or not tile:IsA("BasePart") or seen[tile.Name] then continue end
 			seen[tile.Name]=true
 			local kind=if tile.Name=="Pantano" then "Sombra" elseif tile.Name=="Playa" then "Cangrejo" else "Acechador"
 			spawnMob(kind,tile.Position*Vector3.new(1,0,1),tile.Color:Lerp(Color3.new(),0.55),false)

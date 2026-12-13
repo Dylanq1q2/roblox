@@ -22,7 +22,7 @@ return function(p:Player,root:BasePart,i:any,pos:any,r:any)
 	if typeof(pos)~="Vector3" or not (pos.Magnitude<400) or typeof(r)~="number" or not (r%1==0 and r>=0 and r<4) then return end
 	local x,z=P.snap(pos.X),P.snap(pos.Z)
 	local at=Vector3.new(x,0,z)
-	local key=x..":"..z
+	local key=tostring(workspace:GetAttribute("Round"))..":"..x..":"..z
 	if occupied[key] or (at-root.Position).Magnitude>17 or at.Magnitude<12 then return end
 	local filter=RaycastParams.new()
 	filter.FilterType=Enum.RaycastFilterType.Include
@@ -42,7 +42,7 @@ return function(p:Player,root:BasePart,i:any,pos:any,r:any)
 	part.CFrame=CFrame.new(x,d[4],z)*CFrame.Angles(0,r*math.pi/2,if i==12 then math.rad(23) else 0)
 	part.Material=Enum.Material.WoodPlanks
 	part.Color=Color3.fromRGB(151,97,54)
-	part.Parent=workspace
+	part.Parent=workspace.Isla
 	if i==10 then
 		interact(part,"Abrir / cerrar",function()
 			part.CanCollide=not part.CanCollide

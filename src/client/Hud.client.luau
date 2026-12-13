@@ -115,7 +115,17 @@ clock.Position=UDim2.new(0.5,-101,0,6)
 local status=button(ui,"",0,42,240,function() end)
 status.Position=UDim2.new(0.5,-120,0,42)
 local rules=require(storage.Shared.Rules)
+local port=button(ui,"",0,6,364,function() end)
+port.Position=UDim2.new(0.5,-182,0,6)
 while task.wait(0.2) do
+	local playing=player:GetAttribute("Playing")==true
+	port.Visible=not playing
+	hud.Visible=playing
+	toggle.Visible=playing
+	clock.Visible=playing
+	status.Visible=playing
+	if not playing then menu.Visible=false end
+	port.Text=(player:GetAttribute("Result") or "Puerto").." · "..(if player:GetAttribute("Queued") then "Salida en "..(workspace:GetAttribute("Boarding") or 10) elseif workspace:GetAttribute("Phase")=="Puerto" then "Embarca en el mostrador verde" else "Partida en curso")
 	local anger=workspace:GetAttribute("Hostility") or 0
 	status.Text=(workspace:GetAttribute("Weather") or "").." · "..rules.hostility(anger).." "..anger.."%"
 	local left=workspace:GetAttribute("SecondsLeft") or 0

@@ -11,7 +11,7 @@ function I.reset(p:Player)
 	sync(p)
 end
 function I.trade(p:Player,cost:B.Cost,item:string?):boolean
-	if not bags[p] or not B.trade(bags[p],cost,item) then return false end
+	if not p:GetAttribute("Playing") or not bags[p] or not B.trade(bags[p],cost,item) then return false end
 	sync(p)
 	return true
 end
