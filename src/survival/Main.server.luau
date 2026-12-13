@@ -1,4 +1,5 @@
 --!strict
+local Creatures=require(script.Parent.Creatures)
 local Session = require(script.Parent.Session)
 local previous = -1
 local generateWorld = require(script.Parent.World)
@@ -15,6 +16,6 @@ while true do
 	lighting.ClockTime = Rules.hour(elapsed)
 	lighting.OutdoorAmbient = if phase=="Noche" then Color3.fromRGB(66,83,127) else Color3.fromRGB(161,157,150)
 	if left == 0 then break end
-	if elapsed ~= previous then Session.tick(phase == "Noche") previous = elapsed end
+	if elapsed ~= previous then Session.tick(phase == "Noche") Creatures.tick(cycle,phase=="Noche",elapsed) previous = elapsed end
 	task.wait(0.25)
 end
