@@ -1,4 +1,5 @@
 --!strict
+local Inventory = require(script.Parent.Inventory)
 local Players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local V = require(storage.Shared.Vitals)
@@ -10,6 +11,7 @@ local last: {[Player]:number} = {}
 Players.PlayerRemoving:Connect(function(p) last[p] = nil end)
 
 function S.start(p: Player)
+	Inventory.reset(p)
 	for _,k in {"Hambre","Agua","Energía","Cordura"} do p:SetAttribute(k,100) end
 	p:SetAttribute("Armadura",0)
 	p:SetAttribute("Correr",false)
@@ -20,10 +22,12 @@ function S.body(p: Player): Humanoid?
 	return if h and h.Health > 0 and h.RootPart then h else nil
 end
 
-remote.OnServerEvent:Connect(function(p, action, arg)
+remote.OnServerEvent:Connect(function(p, action, arg, target)
 	if not S.body(p) or not p:GetAttribute("Agua") then return end
 	if os.clock() - (last[p] or -1) < 0.12 then return end
 	last[p] = os.clock()
+	local h = S.body(p)
+	if h and action == "Slot" then Inventory.use(p,h,arg,target) end
 	if action == "Correr" then p:SetAttribute("Correr",not p:GetAttribute("Correr")) end
 end)
 

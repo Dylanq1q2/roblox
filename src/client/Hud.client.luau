@@ -52,7 +52,39 @@ game:GetService("ContextActionService"):BindAction("Sprint",function(_,state)
 	if state == Enum.UserInputState.Begin then run() end
 	return Enum.ContextActionResult.Sink
 end,false,Enum.KeyCode.LeftShift,Enum.KeyCode.ButtonL3)
+local menu = panel(ui,0,0,368,288)
+menu.AnchorPoint=Vector2.new(1,0)
+menu.Position=UDim2.new(1,-8,0,48)
+menu.Visible=false
+local toggle = button(ui,"Mochila",0,6,104,function() menu.Visible=not menu.Visible end)
+toggle.Position=UDim2.new(1,-112,0,6)
+local selected = 1
+local slots: {TextButton} = {}
+for i=1,20 do
+	local b = button(menu,"",8+((i-1)%5)*71,8+math.floor((i-1)/5)*43,68,function()
+		if player:GetAttribute("Slot"..i) then selected=i
+		else action:FireServer("Slot",selected,i) selected=i end
+	end)
+	b.TextWrapped=true
+	b.TextSize=12
+	b.Size=UDim2.fromOffset(68,40)
+	slots[i]=b
+end
+button(menu,"Usar",8,184,100,function() action:FireServer("Slot",selected) end)
+button(menu,"Descartar",114,184,106,function() action:FireServer("Slot",selected,"Soltar") end)
+local notice = button(menu,"",8,248,352,function() end)
+game:GetService("UserInputService").InputBegan:Connect(function(input,used)
+	if used then return end
+	local n=input.KeyCode.Value-Enum.KeyCode.One.Value+1
+	if n>=1 and n<=5 then action:FireServer("Slot",n) end
+	if input.KeyCode==Enum.KeyCode.B or input.KeyCode==Enum.KeyCode.ButtonY then menu.Visible=not menu.Visible end
+end)
 while task.wait(0.2) do
+	for i,b in slots do
+		b.Text=player:GetAttribute("Slot"..i) or tostring(i)
+		b.BackgroundColor3=Color3.fromHex(if selected==i then "287D74" else "17414A")
+	end
+	notice.Text=player:GetAttribute("Aviso") or "Elige un objeto y un espacio libre para moverlo"
 	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	for k,bar in bars do
 		local value = if k == "Salud" then (if h then h.Health else 0) else player:GetAttribute(k) or 0

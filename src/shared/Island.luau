@@ -3,7 +3,7 @@ local Island = {size = 16}
 export type Tile = {x: number, z: number, biome: string, item: string?, angle: number}
 local loot: {[string]: {string}} = {
 	Playa = {"Coco", "Piedra", "Hoja de palma"},
-	["Bosque tropical"] = {"Madera", "Fibra", "Mango"},
+	["Bosque tropical"] = {"Madera", "Fibra", "Mango", "Baya", "Corteza", "Resina"},
 	Pantano = {"Hongo", "Arcilla", "Cristal"},
 }
 

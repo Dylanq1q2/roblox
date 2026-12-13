@@ -1,4 +1,5 @@
 --!strict
+local Inventory = require(script.Parent.Inventory)
 local Island = require(game:GetService("ReplicatedStorage").Shared.Island)
 local v = Vector3.new
 local rgb = Color3.fromRGB
@@ -69,16 +70,12 @@ local function resource(tile: Part, base: CFrame, item: string)
 		local pivot = character and character:FindFirstChild("HumanoidRootPart")
 		if claimed or not body or body.Health <= 0 or not pivot or not pivot:IsA("BasePart") then return end
 		if (pivot.Position - anchor.WorldPosition).Magnitude > prompt.MaxActivationDistance then return end
-		claimed = true
-		local bag = player:FindFirstChild("Recursos") or Instance.new("Folder")
-		bag.Name = "Recursos"
-		bag.Parent = player
-		local count = bag:FindFirstChild(item) or Instance.new("IntValue")
-		if count:IsA("IntValue") then
-			count.Name = item
-			count.Value += 1
-			count.Parent = bag
+		if not Inventory.trade(player,{},item) then
+			player:SetAttribute("Aviso","Mochila llena")
+			return
 		end
+		claimed = true
+		player:SetAttribute("Aviso","+ "..item)
 		root:Destroy()
 	end)
 end
