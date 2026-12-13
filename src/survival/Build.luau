@@ -1,74 +1,115 @@
 --!strict
-local P=require(game:GetService("ReplicatedStorage").Shared.Plans)
-local I=require(script.Parent.Inventory)
-local occupied:{[string]:boolean}={}
-workspace:GetAttributeChangedSignal("Round"):Connect(function() table.clear(occupied) end)
-local function interact(part:Part,name:string,fn:(Player)->())
-	local prompt=Instance.new("ProximityPrompt")
-	prompt.ActionText=name
-	prompt.Parent=part
+local P = require(game:GetService("ReplicatedStorage").Shared.Plans)
+local I = require(script.Parent.Inventory)
+local occupied: { [string]: boolean } = {}
+workspace:GetAttributeChangedSignal("Round"):Connect(function()
+	table.clear(occupied)
+end)
+local function interact(part: Part, name: string, fn: (Player) -> ())
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = name
+	prompt.Parent = part
 	prompt.Triggered:Connect(function(p)
-		local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-		if p:GetAttribute("Playing") and h and h.Health>0 and h.RootPart and (h.RootPart.Position-part.Position).Magnitude<=10 then fn(p) end
+		local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		if
+			p:GetAttribute("Playing")
+			and h
+			and h.Health > 0
+			and h.RootPart
+			and (h.RootPart.Position - part.Position).Magnitude <= 10
+		then
+			fn(p)
+		end
 	end)
 end
-return function(p:Player,root:BasePart,i:any,pos:any,r:any)
-	if not P.valid(i) then return end
-	local name=P.names[i]
-	if i<=7 then
-		local ok=I.trade(p,P.cost[i],name)
-		p:SetAttribute("Aviso",if ok then "+ "..name else "Faltan materiales")
+return function(p: Player, root: BasePart, i: any, pos: any, r: any)
+	if not P.valid(i) then
 		return
 	end
-	if typeof(pos)~="Vector3" or not (pos.Magnitude<400) or typeof(r)~="number" or not (r%1==0 and r>=0 and r<4) then return end
-	local x,z=P.snap(pos.X),P.snap(pos.Z)
-	local at=Vector3.new(x,0,z)
-	local key=tostring(workspace:GetAttribute("Round"))..":"..x..":"..z
-	if occupied[key] or (at-root.Position).Magnitude>17 or at.Magnitude<12 then return end
-	local filter=RaycastParams.new()
-	filter.FilterType=Enum.RaycastFilterType.Include
-	filter.FilterDescendantsInstances={workspace.Isla}
-	local hit=workspace:Raycast(at+Vector3.yAxis*10,-Vector3.yAxis*12,filter)
-	if not hit or hit.Instance.Parent~=workspace.Isla then p:SetAttribute("Aviso","Busca suelo libre") return end
-	if i==17 then
-		if not workspace:GetAttribute("Core") or workspace:GetAttribute("Beacon") then return end
-		workspace:SetAttribute("Beacon",true)
-	elseif not I.trade(p,P.cost[i],nil) then p:SetAttribute("Aviso","Faltan materiales") return end
-	occupied[key]=true
-	local d=P.shape[i-7]
-	local part=Instance.new("Part")
-	part.Name=name
-	part.Anchored=true
-	part.Size=Vector3.new(d[1],d[2],d[3])
-	part.CFrame=CFrame.new(x,d[4],z)*CFrame.Angles(0,r*math.pi/2,if i==12 then math.rad(23) else 0)
-	part.Material=Enum.Material.WoodPlanks
-	part.Color=Color3.fromRGB(151,97,54)
-	part.Parent=workspace.Isla
-	if i==10 then
-		interact(part,"Abrir / cerrar",function()
-			part.CanCollide=not part.CanCollide
-			part.Transparency=if part.CanCollide then 0 else 0.8
+	local name = P.names[i]
+	if i <= 7 then
+		local ok = I.trade(p, P.cost[i], name)
+		p:SetAttribute("Aviso", if ok then "+ " .. name else "Faltan materiales")
+		return
+	end
+	if
+		typeof(pos) ~= "Vector3"
+		or not (pos.Magnitude < 400)
+		or typeof(r) ~= "number"
+		or not (r % 1 == 0 and r >= 0 and r < 4)
+	then
+		return
+	end
+	local x, z = P.snap(pos.X), P.snap(pos.Z)
+	local at = Vector3.new(x, 0, z)
+	local key = tostring(workspace:GetAttribute("Round")) .. ":" .. x .. ":" .. z
+	if occupied[key] or (at - root.Position).Magnitude > 17 or at.Magnitude < 12 then
+		return
+	end
+	local filter = RaycastParams.new()
+	filter.FilterType = Enum.RaycastFilterType.Include
+	filter.FilterDescendantsInstances = { workspace.Isla }
+	local hit = workspace:Raycast(at + Vector3.yAxis * 10, -Vector3.yAxis * 12, filter)
+	if not hit or hit.Instance.Parent ~= workspace.Isla then
+		p:SetAttribute("Aviso", "Busca suelo libre")
+		return
+	end
+	if i == 17 then
+		if not workspace:GetAttribute("Core") or workspace:GetAttribute("Beacon") then
+			return
+		end
+		workspace:SetAttribute("Beacon", true)
+	elseif not I.trade(p, P.cost[i], nil) then
+		p:SetAttribute("Aviso", "Faltan materiales")
+		return
+	end
+	occupied[key] = true
+	local d = P.shape[i - 7]
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.Size = Vector3.new(d[1], d[2], d[3])
+	part.CFrame = CFrame.new(x, d[4], z)
+		* CFrame.Angles(0, r * math.pi / 2, 0)
+		* CFrame.Angles(if i == 12 then math.rad(26) else 0, 0, 0)
+	part.Material = Enum.Material.WoodPlanks
+	part.Color = Color3.fromRGB(151, 97, 54)
+	part.Parent = workspace.Isla
+	if i == 10 then
+		interact(part, "Abrir / cerrar", function()
+			part.CanCollide = not part.CanCollide
+			part.Transparency = if part.CanCollide then 0 else 0.8
 		end)
-	elseif i==11 then part.Material=Enum.Material.Glass part.Transparency=0.55
-	elseif i==14 or i==17 then
-		part.Material=Enum.Material.Neon
-		part.Color=if i==14 then Color3.fromRGB(255,131,45) else Color3.fromRGB(40,255,200)
-		local light=Instance.new("PointLight",part)
-		light.Color=part.Color
-		light.Range=28
-		if i==14 then Instance.new("Fire",part) end
-	elseif i==15 then
-		local stored:string?=nil
-		interact(part,"Guardar / retirar madera",function(user)
+	elseif i == 11 then
+		part.Material = Enum.Material.Glass
+		part.Transparency = 0.55
+	elseif i == 14 or i == 17 then
+		part.Material = Enum.Material.Neon
+		part.Color = if i == 14 then Color3.fromRGB(255, 131, 45) else Color3.fromRGB(40, 255, 200)
+		local light = Instance.new("PointLight", part)
+		light.Color = part.Color
+		light.Range = 28
+		if i == 14 then
+			Instance.new("Fire", part)
+		end
+	elseif i == 15 then
+		local stored: string? = nil
+		interact(part, "Guardar / retirar madera", function(user)
 			if stored then
-				if I.trade(user,{},stored) then stored=nil end
-			elseif I.trade(user,{Madera=1},nil) then stored="Madera" end
+				if I.trade(user, {}, stored) then
+					stored = nil
+				end
+			elseif I.trade(user, { Madera = 1 }, nil) then
+				stored = "Madera"
+			end
 		end)
-	elseif i==16 then
-		local ready=0
-		interact(part,"Recoger agua",function(user)
-			if os.clock()>=ready and I.trade(user,{},"Agua limpia") then ready=os.clock()+60 end
+	elseif i == 16 then
+		local ready = 0
+		interact(part, "Recoger agua", function(user)
+			if os.clock() >= ready and I.trade(user, {}, "Agua limpia") then
+				ready = os.clock() + 60
+			end
 		end)
 	end
-	p:SetAttribute("Aviso","Construido · "..name)
+	p:SetAttribute("Aviso", "Construido · " .. name)
 end

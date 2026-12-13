@@ -1,15 +1,60 @@
 --!strict
 local P = {}
-P.names={"Cuerda","Tabla","Tela","Recipiente","Antorcha","Vendaje","Agua limpia","Cimiento","Pared","Puerta","Ventana","Escalera","Tejado","Fogata","Cofre","Colector","Baliza"}
-P.cost={
-	{Fibra=2},{Madera=1},{Fibra=1, Corteza=1},{Arcilla=1},{Resina=1,Madera=1},{Tela=1},{Recipiente=1},
-	{Tabla=1},{Madera=1},{Tabla=1},{Tabla=1},{Madera=1},{["Hoja de palma"]=1},
-	{Piedra=1,Madera=1},{Tabla=1},{Arcilla=1},{["Núcleo de baliza"]=1},
-} :: {{[string]:number}}
-function P.valid(i:any):boolean
-	return typeof(i)=="number" and i%1==0 and i>=1 and i<=#P.names
+P.names = {
+	"Cuerda",
+	"Tabla",
+	"Tela",
+	"Recipiente",
+	"Antorcha",
+	"Vendaje",
+	"Agua limpia",
+	"Cimiento",
+	"Pared",
+	"Puerta",
+	"Ventana",
+	"Escalera",
+	"Tejado",
+	"Fogata",
+	"Cofre",
+	"Colector",
+	"Baliza",
+}
+P.cost = {
+	{ Fibra = 2 },
+	{ Madera = 1 },
+	{ Fibra = 1, Corteza = 1 },
+	{ Arcilla = 1 },
+	{ Resina = 1, Madera = 1 },
+	{ Tela = 1 },
+	{ Recipiente = 1 },
+	{ Tabla = 1 },
+	{ Madera = 1 },
+	{ Tabla = 1 },
+	{ Tabla = 1 },
+	{ Madera = 1 },
+	{ ["Hoja de palma"] = 1 },
+	{ Piedra = 1, Madera = 1 },
+	{ Tabla = 1 },
+	{ Arcilla = 1 },
+	{ ["Núcleo de baliza"] = 1 },
+} :: { { [string]: number } }
+function P.valid(i: any): boolean
+	return typeof(i) == "number" and i % 1 == 0 and i >= 1 and i <= #P.names
 end
-function P.snap(n:number):number return math.round(n/8)*8 end
+function P.snap(n: number): number
+	return math.round(n / 8) * 8
+end
 -- width, height, depth, elevation
-P.shape={{8,1,8,0.5},{8,7,1,3.5},{5,7,1,3.5},{8,6,1,3},{6,1,8,2},{8,1,8,7},{3,2,3,1},{4,3,3,1.5},{4,2,4,1},{2,10,2,5}}
+P.shape = {
+	{ 8, 1, 8, 0.5 },
+	{ 8, 7, 1, 3.5 },
+	{ 5, 7, 1, 3.5 },
+	{ 8, 6, 1, 3 },
+	{ 6, 1, 8, 2 },
+	{ 8, 1, 8, 7 },
+	{ 3, 2, 3, 1 },
+	{ 4, 3, 3, 1.5 },
+	{ 4, 2, 4, 1 },
+	{ 2, 10, 2, 5 },
+}
 return P

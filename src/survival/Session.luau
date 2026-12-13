@@ -1,6 +1,6 @@
 --!strict
-local Roles=require(game:GetService("ReplicatedStorage").Shared.Roles)
-local build=require(script.Parent.Build)
+local Roles = require(game:GetService("ReplicatedStorage").Shared.Roles)
+local build = require(script.Parent.Build)
 local Inventory = require(script.Parent.Inventory)
 local Players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
@@ -9,60 +9,101 @@ local remote = Instance.new("RemoteEvent")
 remote.Name = "Action"
 remote.Parent = storage
 local S = {}
-local last: {[Player]:number} = {}
-Players.PlayerRemoving:Connect(function(p) last[p] = nil end)
+local last: { [Player]: number } = {}
+Players.PlayerRemoving:Connect(function(p)
+	last[p] = nil
+end)
 
 function S.start(p: Player)
 	Inventory.reset(p)
 	if p:GetAttribute("Supply") then
-		Inventory.trade(p,{},"Agua limpia")
-		Inventory.trade(p,{},"Vendaje")
-		p:SetAttribute("Supply",false)
+		Inventory.trade(p, {}, "Agua limpia")
+		Inventory.trade(p, {}, "Vendaje")
+		p:SetAttribute("Supply", false)
 	end
-	p:SetAttribute("Cooldown",0)
-	p:SetAttribute("Reveal",0)
-	for _,k in {"Hambre","Agua","Energía","Cordura"} do p:SetAttribute(k,100) end
-	p:SetAttribute("Armadura",0)
-	p:SetAttribute("Correr",false)
+	p:SetAttribute("Cooldown", 0)
+	p:SetAttribute("Reveal", 0)
+	for _, k in { "Hambre", "Agua", "Energia", "Cordura" } do
+		p:SetAttribute(k, 100)
+	end
+	p:SetAttribute("Armadura", 0)
+	p:SetAttribute("Correr", false)
 end
 
 function S.body(p: Player): Humanoid?
-	if not p:GetAttribute("Playing") then return nil end
+	if not p:GetAttribute("Playing") then
+		return nil
+	end
 	local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 	return if h and h.Health > 0 and h.RootPart then h else nil
 end
 
 remote.OnServerEvent:Connect(function(p, action, arg, target, rotation)
-	if not S.body(p) or not p:GetAttribute("Agua") then return end
-	if os.clock() - (last[p] or -1) < 0.12 then return end
+	if not S.body(p) or not p:GetAttribute("Agua") then
+		return
+	end
+	if os.clock() - (last[p] or -1) < 0.12 then
+		return
+	end
 	last[p] = os.clock()
 	local h = S.body(p)
-	if h and h.RootPart and action=="Plan" then build(p,h.RootPart,arg,target,rotation) end
-	if h and action == "Slot" then Inventory.use(p,h,arg,target) end
-	if action == "Correr" then p:SetAttribute("Correr",not p:GetAttribute("Correr")) end
+	if h and h.RootPart and action == "Plan" then
+		build(p, h.RootPart, arg, target, rotation)
+	end
+	if h and action == "Slot" then
+		Inventory.use(p, h, arg, target)
+	end
+	if action == "Correr" then
+		p:SetAttribute("Correr", not p:GetAttribute("Correr"))
+	end
 end)
 
-function S.tick(dark:boolean)
-	for _,p in Players:GetPlayers() do
+function S.tick(dark: boolean)
+	for _, p in Players:GetPlayers() do
 		local h = S.body(p)
-		if not h or not h.RootPart then continue end
-		if not p:GetAttribute("Agua") then S.start(p) end
+		if not h or not h.RootPart then
+			continue
+		end
+		if not p:GetAttribute("Agua") then
+			S.start(p)
+		end
 		local moving = h.RootPart.AssemblyLinearVelocity.Magnitude > 1
-		local f,w,e,m,speed = V.tick(p:GetAttribute("Hambre"),p:GetAttribute("Agua"),
-			p:GetAttribute("Energía"),p:GetAttribute("Cordura"),moving and p:GetAttribute("Correr"),dark)
-		local weather=workspace:GetAttribute("Weather")
-		if weather=="Lluvia" then w=math.min(100,w+0.45) end
-		if weather=="Aurora" then m=math.min(100,m+0.6) end
-		p:SetAttribute("Hambre",f)
-		p:SetAttribute("Agua",w)
-		p:SetAttribute("Energía",e)
-		p:SetAttribute("Cordura",m)
-		if e < 10 then p:SetAttribute("Correr",false) end
-		h.WalkSpeed = Roles.speed(p:GetAttribute("Role") or "Superviviente",speed)
-		if p:GetAttribute("Role")=="Superviviente" then e=math.min(100,e+1) p:SetAttribute("Energía",e) end
-		if p:GetAttribute("Role")=="Médico" then h.Health=math.min(100,h.Health+0.25) end
-		if p:GetAttribute("Pet") then p:SetAttribute("Cordura",math.min(100,m+0.1)) end
-		if f*w == 0 then h:TakeDamage(2) end
+		local f, w, e, m, speed = V.tick(
+			p:GetAttribute("Hambre"),
+			p:GetAttribute("Agua"),
+			p:GetAttribute("Energia"),
+			p:GetAttribute("Cordura"),
+			moving and p:GetAttribute("Correr"),
+			dark
+		)
+		local weather = workspace:GetAttribute("Weather")
+		if weather == "Lluvia" then
+			w = math.min(100, w + 0.45)
+		end
+		if weather == "Aurora" then
+			m = math.min(100, m + 0.6)
+		end
+		p:SetAttribute("Hambre", f)
+		p:SetAttribute("Agua", w)
+		p:SetAttribute("Energia", e)
+		p:SetAttribute("Cordura", m)
+		if e < 10 then
+			p:SetAttribute("Correr", false)
+		end
+		h.WalkSpeed = Roles.speed(p:GetAttribute("Role") or "Superviviente", speed)
+		if p:GetAttribute("Role") == "Superviviente" then
+			e = math.min(100, e + 1)
+			p:SetAttribute("Energia", e)
+		end
+		if p:GetAttribute("Role") == "Médico" then
+			h.Health = math.min(100, h.Health + 0.25)
+		end
+		if p:GetAttribute("Pet") then
+			p:SetAttribute("Cordura", math.min(100, m + 0.1))
+		end
+		if f * w == 0 then
+			h:TakeDamage(2)
+		end
 	end
 end
 return S

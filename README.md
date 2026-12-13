@@ -1,30 +1,32 @@
-# THE WILDLANDS
+# THE WILDLANDS · Alpha 0.1
 
-Supervivencia cooperativa para 1–4 jugadores en Roblox. La isla reacciona al uso de sus recursos.
+Prototipo local de supervivencia cooperativa para 1–4 jugadores. [Diseño](docs/GDD.md) · [Objetivos](docs/Alpha.md) · [Arte](docs/Arte.md) · [Pruebas](docs/Pruebas.md)
 
-[Diseño completo](docs/GDD.md) · [Objetivos de Alpha 0.1](docs/Alpha.md) · [Arte e interfaz](docs/Arte.md) · [Guía de desarrollo](AGENTS.md)
+## Jugar sin publicar
 
-## Estado de desarrollo
+Abre **survival.rbxlx** en Roblox Studio y pulsa Play. El puerto está integrado en ese lugar. El archivo lobby.rbxlx conserva la plataforma inicial independiente. No hacen falta dos lugares, identificadores ni claves.
 
-Fase 2. Supervivencia genera una isla plana con playa, bosque tropical, pantano y océano. El servidor mantiene el ciclo de cinco noches y permite recoger nueve recursos. El lobby sigue siendo una plataforma independiente. La hostilidad aún no responde a las acciones y faltan el inventario completo, el guardado y el teletransporte.
+1. Elige clase y luciérnaga en el puerto. Acércate al mostrador verde y usa **Embarcar**. Hay diez segundos para que entren tus compañeros.
+2. Recoge cocos para la sed y mangos para el hambre. Pulsa Shift, L3 o Correr para alternar la carrera. La primera fila de la mochila permite usar consumibles con las teclas 1–5.
+3. Abre **Mochila** con B, Y del mando o el botón. Selecciona un objeto y luego una casilla libre para moverlo. Elige Usar para consumirlo. Descartar lo elimina.
+4. Usa las flechas de la mochila para elegir receta. Pulsa su nombre para fabricar o confirmar la pieza frente al personaje. Gira antes de confirmar. Cierra la mochila para cancelar. Busca terreno despejado fuera del centro.
+5. Talar sube la hostilidad. Replanta con fibra para reducirla. Al superar el 80 % o durante la quinta noche aparece el Guardián. Acércate y utiliza **Repeler** repetidamente. El núcleo se comparte automáticamente.
+6. Construye la baliza con el núcleo y sobrevive hasta el amanecer. Si llegas al amanecer sin baliza, todavía puedes derrotar al Guardián y construirla. El equipo pierde si agota todas las vidas.
 
-## Probar la base
+Los resultados y monedas duran mientras siga activo el servidor local. Un kit de agua y vendaje cuesta 20 monedas para la siguiente salida. No hay pagos reales. La sesión de Studio se reinicia al pulsar Stop.
 
-Desde la raíz, con Rojo 7.5.1 y Luau CLI 0.680 en el PATH, ejecuta
+## Generar los archivos desde el repositorio
+
+Con Rojo 7.5.1, Luau CLI 0.680 y Python 3, ejecuta desde la raíz en Bash
 
 ```sh
-luau tests/rules.luau
-luau tests/island.luau
+set -e
+luau-analyze src/shared/*.luau tests/*.luau
+luau-compile src/*/*.luau >/dev/null
+for t in tests/*.luau; do luau "$t"; done
 rojo build lobby.project.json -o lobby.rbxlx
 rojo build survival.project.json -o survival.rbxlx
+python3 tests/place.py
 ```
 
-Abre cada archivo generado en Roblox Studio y pulsa Play. En Explorer selecciona Workspace y revisa sus atributos. En el lobby debe aparecer PartyCapacity = 4. En supervivencia deben avanzar Cycle, Phase y SecondsLeft. El reloj comienza al iniciar el servidor. A los 150 segundos empieza el atardecer y a los 165 la noche. Tras 1200 segundos se detiene sin otorgar una victoria automática.
-
-Para sincronizar cambios ejecuta `rojo serve survival.project.json` o `rojo serve lobby.project.json` y conecta el complemento Rojo al lugar correspondiente. Estos prototipos no requieren claves ni acceso a servicios de producción.
-
-## Reproducir una isla en Studio
-
-Durante Play, copia el atributo IslandSeed de Workspace. Detén la simulación y añade ese atributo de tipo Number a Workspace antes de iniciar otra partida. Usa un entero entre 1 y 2147483646. Elimina el atributo para volver a la selección aleatoria.
-
-Desde el claro central camina hasta la arena y busca el suelo de barro con hongos luminosos. Acércate a un recurso y mantén pulsado Recoger. Comprueba en Players → tu jugador → Recursos que el contador aumenta. Los contadores se pierden al salir. En una prueba con cuatro clientes, intenta recoger el mismo recurso simultáneamente y comprueba que solo uno lo recibe.
+Para sincronizar cambios ejecuta `rojo serve survival.project.json` y conecta el complemento Rojo. Las compilaciones quedan fuera de Git.
