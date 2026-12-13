@@ -1,4 +1,6 @@
 --!strict
+local generateWorld = require(script.Parent.World)
+generateWorld()
 local Rules = require(game:GetService("ReplicatedStorage").Shared.Rules)
 local lighting = game:GetService("Lighting")
 local start = workspace:GetServerTimeNow()
