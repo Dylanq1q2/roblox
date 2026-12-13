@@ -117,9 +117,13 @@ status.Position=UDim2.new(0.5,-120,0,42)
 local rules=require(storage.Shared.Rules)
 local port=button(ui,"",0,6,364,function() end)
 port.Position=UDim2.new(0.5,-182,0,6)
+local score=button(ui,"",0,42,320,function() end)
+score.Position=UDim2.new(0.5,-160,0,42)
 while task.wait(0.2) do
 	local playing=player:GetAttribute("Playing")==true
 	port.Visible=not playing
+	score.Visible=not playing
+	score.Text=string.format("%d monedas · %d XP · %d victorias · récord %d",player:GetAttribute("Coins") or 0,player:GetAttribute("XP") or 0,player:GetAttribute("Wins") or 0,player:GetAttribute("Best") or 0)
 	hud.Visible=playing
 	toggle.Visible=playing
 	clock.Visible=playing

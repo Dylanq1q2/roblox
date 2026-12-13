@@ -1,4 +1,5 @@
 --!strict
+local Progress=require(script.Parent.Progress)
 local shared=game:GetService("ReplicatedStorage").Shared
 local Events=require(shared.Events)
 local Rules=require(shared.Rules)
@@ -24,6 +25,7 @@ while true do
 	local group=Port.waitGroup()
 	local connections={}
 	for _,p in group do table.insert(connections,Port.deploy(p)) end
+	local matchId=game:GetService("HttpService"):GenerateGUID(false)
 	local start=workspace:GetServerTimeNow()
 	local previous=-1
 	local result:string?=nil
@@ -56,6 +58,7 @@ while true do
 		local outcome=if p:GetAttribute("Playing") then result else "Derrota"
 		p:SetAttribute("Playing",false)
 		p:SetAttribute("Result",outcome)
+		Progress.finish(p,matchId,outcome=="Victoria",math.floor(previous/240),workspace:GetAttribute("Hostility"))
 		task.spawn(function() p:LoadCharacterAsync() end)
 	end
 	Creatures.clear()
