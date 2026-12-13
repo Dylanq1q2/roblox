@@ -30,6 +30,18 @@
           "Neutral": true
         }
       }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      },
+      "StarterCharacterScripts": {
+        "Health": {
+          "$className": "Script"
+        }
+      }
     }
   }
 }

@@ -1,0 +1,47 @@
+--!strict
+local Players = game:GetService("Players")
+local storage = game:GetService("ReplicatedStorage")
+local V = require(storage.Shared.Vitals)
+local remote = Instance.new("RemoteEvent")
+remote.Name = "Action"
+remote.Parent = storage
+local S = {}
+local last: {[Player]:number} = {}
+Players.PlayerRemoving:Connect(function(p) last[p] = nil end)
+
+function S.start(p: Player)
+	for _,k in {"Hambre","Agua","Energía","Cordura"} do p:SetAttribute(k,100) end
+	p:SetAttribute("Armadura",0)
+	p:SetAttribute("Correr",false)
+end
+
+function S.body(p: Player): Humanoid?
+	local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+	return if h and h.Health > 0 and h.RootPart then h else nil
+end
+
+remote.OnServerEvent:Connect(function(p, action, arg)
+	if not S.body(p) or not p:GetAttribute("Agua") then return end
+	if os.clock() - (last[p] or -1) < 0.12 then return end
+	last[p] = os.clock()
+	if action == "Correr" then p:SetAttribute("Correr",not p:GetAttribute("Correr")) end
+end)
+
+function S.tick(dark:boolean)
+	for _,p in Players:GetPlayers() do
+		local h = S.body(p)
+		if not h or not h.RootPart then continue end
+		if not p:GetAttribute("Agua") then S.start(p) end
+		local moving = h.RootPart.AssemblyLinearVelocity.Magnitude > 1
+		local f,w,e,m,speed = V.tick(p:GetAttribute("Hambre"),p:GetAttribute("Agua"),
+			p:GetAttribute("Energía"),p:GetAttribute("Cordura"),moving and p:GetAttribute("Correr"),dark)
+		p:SetAttribute("Hambre",f)
+		p:SetAttribute("Agua",w)
+		p:SetAttribute("Energía",e)
+		p:SetAttribute("Cordura",m)
+		if e < 10 then p:SetAttribute("Correr",false) end
+		h.WalkSpeed = speed
+		if f*w == 0 then h:TakeDamage(2) end
+	end
+end
+return S
