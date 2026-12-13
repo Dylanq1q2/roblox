@@ -119,8 +119,49 @@ local port=button(ui,"",0,6,364,function() end)
 port.Position=UDim2.new(0.5,-182,0,6)
 local score=button(ui,"",0,42,320,function() end)
 score.Position=UDim2.new(0.5,-160,0,42)
+local roleButton=button(ui,"",0,80,190,function()
+	action:FireServer(if player:GetAttribute("Playing") then "Skill" else "Role")
+end)
+roleButton.Position=UDim2.new(0.5,-95,0,80)
+local petButton=button(ui,"",0,118,190,function() action:FireServer("Pet") end)
+petButton.Position=UDim2.new(0.5,-95,0,118)
+local pet=Instance.new("Part")
+pet.Shape=Enum.PartType.Ball
+pet.Anchored=true
+pet.CanCollide=false
+pet.CanQuery=false
+pet.Material=Enum.Material.Neon
+pet.Color=Color3.fromRGB(100,246,188)
+pet.Size=Vector3.one*0.8
+Instance.new("PointLight",pet)
+local markers:{Highlight}={}
+local function updateRole(playing:boolean)
+	local now=workspace:GetServerTimeNow()
+	local role=player:GetAttribute("Role") or "Superviviente"
+	local cd=math.ceil((player:GetAttribute("Cooldown") or 0)-now)
+	roleButton.Text=if playing then (if cd>0 then "Recarga · "..cd else "Usar · "..role) else "Clase · "..role
+	petButton.Visible=not playing
+	petButton.Text=if player:GetAttribute("Pet") then "Luciérnaga · Sí" else "Luciérnaga · No"
+	local char=player.Character
+	if playing and char and player:GetAttribute("Pet") then
+		pet.Position=char:GetPivot().Position+Vector3.new(2,2+math.sin(now*3),1)
+		pet.Parent=workspace
+	else pet.Parent=nil end
+	for _,mark in markers do mark:Destroy() end
+	table.clear(markers)
+	local island=workspace:FindFirstChild("Isla")
+	if playing and char and island and now<(player:GetAttribute("Reveal") or 0) then
+		for _,tile in island:GetChildren() do
+			if tile:IsA("BasePart") and (tile.Position-char:GetPivot().Position).Magnitude<44 then
+				local resource=tile:FindFirstChildOfClass("Part")
+				if resource then table.insert(markers,Instance.new("Highlight",resource)) end
+			end
+		end
+	end
+end
 while task.wait(0.2) do
 	local playing=player:GetAttribute("Playing")==true
+	updateRole(playing)
 	port.Visible=not playing
 	score.Visible=not playing
 	score.Text=string.format("%d monedas · %d XP · %d victorias · récord %d",player:GetAttribute("Coins") or 0,player:GetAttribute("XP") or 0,player:GetAttribute("Wins") or 0,player:GetAttribute("Best") or 0)

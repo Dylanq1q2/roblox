@@ -1,4 +1,5 @@
 --!strict
+local Roles=require(game:GetService("ReplicatedStorage").Shared.Roles)
 local build=require(script.Parent.Build)
 local Inventory = require(script.Parent.Inventory)
 local Players = game:GetService("Players")
@@ -13,6 +14,8 @@ Players.PlayerRemoving:Connect(function(p) last[p] = nil end)
 
 function S.start(p: Player)
 	Inventory.reset(p)
+	p:SetAttribute("Cooldown",0)
+	p:SetAttribute("Reveal",0)
 	for _,k in {"Hambre","Agua","Energía","Cordura"} do p:SetAttribute(k,100) end
 	p:SetAttribute("Armadura",0)
 	p:SetAttribute("Correr",false)
@@ -50,7 +53,10 @@ function S.tick(dark:boolean)
 		p:SetAttribute("Energía",e)
 		p:SetAttribute("Cordura",m)
 		if e < 10 then p:SetAttribute("Correr",false) end
-		h.WalkSpeed = speed
+		h.WalkSpeed = Roles.speed(p:GetAttribute("Role") or "Superviviente",speed)
+		if p:GetAttribute("Role")=="Superviviente" then e=math.min(100,e+1) p:SetAttribute("Energía",e) end
+		if p:GetAttribute("Role")=="Médico" then h.Health=math.min(100,h.Health+0.25) end
+		if p:GetAttribute("Pet") then p:SetAttribute("Cordura",math.min(100,m+0.1)) end
 		if f*w == 0 then h:TakeDamage(2) end
 	end
 end
