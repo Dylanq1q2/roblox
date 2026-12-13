@@ -14,6 +14,11 @@ Players.PlayerRemoving:Connect(function(p) last[p] = nil end)
 
 function S.start(p: Player)
 	Inventory.reset(p)
+	if p:GetAttribute("Supply") then
+		Inventory.trade(p,{},"Agua limpia")
+		Inventory.trade(p,{},"Vendaje")
+		p:SetAttribute("Supply",false)
+	end
 	p:SetAttribute("Cooldown",0)
 	p:SetAttribute("Reveal",0)
 	for _,k in {"Hambre","Agua","Energía","Cordura"} do p:SetAttribute(k,100) end

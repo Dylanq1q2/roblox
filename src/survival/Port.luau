@@ -30,7 +30,7 @@ prompt.MaxActivationDistance=18
 local P={}
 local queue:{Player}={}
 local function enter(p:Player)
-	if not p:GetAttribute("Ready") then return end
+	if p:GetAttribute("Buying") or not p:GetAttribute("Ready") then return end
 	local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 	if not h or h.Health<=0 or not h.RootPart or (h.RootPart.Position-terminal.Position).Magnitude>20 then return end
 	if table.find(queue,p) or not Match.canJoin(#queue,prompt.Enabled) then return end

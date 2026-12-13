@@ -159,9 +159,13 @@ local function updateRole(playing:boolean)
 		end
 	end
 end
+local supply=button(ui,"",0,156,244,function() action:FireServer("Supply") end)
+supply.Position=UDim2.new(0.5,-122,0,156)
 while task.wait(0.2) do
 	local playing=player:GetAttribute("Playing")==true
 	updateRole(playing)
+	supply.Visible=not playing
+	supply.Text=if player:GetAttribute("Supply") then "Kit listo" else "Agua y vendaje · 20 monedas"
 	port.Visible=not playing
 	score.Visible=not playing
 	score.Text=string.format("%d monedas · %d XP · %d victorias · récord %d",player:GetAttribute("Coins") or 0,player:GetAttribute("XP") or 0,player:GetAttribute("Wins") or 0,player:GetAttribute("Best") or 0)

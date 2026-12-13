@@ -17,4 +17,10 @@ function P.award(data:Data,id:string,won:boolean,nights:number,anger:number):Dat
 	nextData.xp+=nights*25+(if won then 100 else 0)
 	return nextData
 end
+function P.buy(data:Data,id:string):Data
+	if data.coins<20 or table.find(data.recent,id) then return data end
+	local updated=P.award(data,id,false,0,0)
+	updated.coins-=20
+	return updated
+end
 return P

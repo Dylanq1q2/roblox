@@ -51,4 +51,27 @@ end
 local players=game:GetService("Players")
 players.PlayerAdded:Connect(G.load)
 for _,p in players:GetPlayers() do task.spawn(G.load,p) end
+local remote=game:GetService("ReplicatedStorage"):WaitForChild("Action") :: RemoteEvent
+remote.OnServerEvent:Connect(function(p,action)
+	if action~="Supply" or not p:GetAttribute("Ready") or p:GetAttribute("Queued")
+		or p:GetAttribute("Playing") or p:GetAttribute("Supply") or p:GetAttribute("Buying") then return end
+	local data=memory[p.UserId]
+	if not data or data.coins<20 then return end
+	p:SetAttribute("Buying",true)
+	local id=game:GetService("HttpService"):GenerateGUID(false)
+	local db=store
+	local updated=P.buy(data,id)
+	if db then
+		local ok,saved=retry(function()
+			return db:UpdateAsync(tostring(p.UserId),function(old)
+				return P.buy(old or P.new(),id)
+			end)
+		end)
+		if not ok then p:SetAttribute("Buying",false) return end
+		updated=saved
+	end
+	show(p,updated)
+	p:SetAttribute("Supply",table.find(updated.recent,id)~=nil)
+	p:SetAttribute("Buying",false)
+end)
 return G
