@@ -2,6 +2,12 @@
 
 Prototipo local de supervivencia cooperativa para 1–4 jugadores. [Diseño](docs/GDD.md) · [Objetivos](docs/Alpha.md) · [Arte](docs/Arte.md) · [Pruebas](docs/Pruebas.md)
 
+## Inicio rápido en Windows 10 y 11 de 64 bits
+
+Con Roblox Studio instalado, clona este repositorio o extrae el ZIP completo. Haz doble clic en **INICIAR_JUEGO.bat**. El lanzador descarga Rojo 7.5.1 desde GitHub, comprueba los hashes SHA-256 y lo conserva en `%LOCALAPPDATA%\TheWildlands`. Genera una copia nueva `TheWildlands-*.rbxlx` en la carpeta del proyecto e intenta abrirla. Si Windows pide elegir programa, selecciona Roblox Studio. Pulsa F5.
+
+Para actualizar el código usa Fetch origin y Pull origin en GitHub Desktop y vuelve a ejecutar el lanzador. Los cambios manuales guardados en una copia de Studio siguen en esa copia.
+
 ## Jugar sin publicar
 
 Abre **survival.rbxlx** en Roblox Studio y pulsa Play. El puerto está integrado en ese lugar. El archivo lobby.rbxlx conserva la plataforma inicial independiente. No hacen falta dos lugares, identificadores ni claves.
