@@ -3,6 +3,7 @@ local player = game:GetService("Players").LocalPlayer
 local shared = game:GetService("ReplicatedStorage").Shared
 local plans = require(shared.Plans)
 local items = require(shared.ItemDisplay)
+local badge = require(script.Parent.Badge)
 local style = require(script.Parent.Style)
 type Button = (Instance,string,number,number,number,()->())->TextButton
 return function(menu: Frame,button: Button,choose: (number)->())
@@ -18,12 +19,13 @@ return function(menu: Frame,button: Button,choose: (number)->())
 	for i,name in plans.names do
 		local item = items[name]
 		local category = if item then item.category elseif i>=18 and i<=26 then "Estaciones" elseif i<=13 then "Base" else "Campamento"
-		local icon = if item then item.icon elseif i==14 then "🔥" elseif i==15 then "📦" elseif i>=18 and i<=26 then "⚙" else "⌂"
+		local icon = ""
 		local entry = button(list,icon.."  "..name.."  ·  "..category.."  ·  Nv. "..(plans.level[i] or 1),8,0,344,function()
 			choose(i)
 			list.Visible = false
 		end)
 		entry.TextSize,entry.ZIndex = 13,10
+		badge(entry,category,if item then item.id else "build")
 		entries[i]=entry
 	end
 	local function open(kind: boolean)

@@ -102,6 +102,7 @@ local selected = 1
 local items = require(storage.Shared.ItemDisplay)
 local bagRules = require(storage.Shared.Bag)
 local hintsUntil = 0
+local badge = require(script.Parent.Badge)
 local slots: { TextButton } = {}
 for i = 1, 25 do
 	local b = button(menu, "", 8 + ((i - 1) % 5) * 71, 8 + math.floor((i - 1) / 5) * 43, 68, function()
@@ -207,7 +208,7 @@ local function preview()
 	end
 	amount.Text = if plans.build(plan) then "Girar" else "×"..quantity
 	local item = items[plans.names[plan]]
-	local label = if item then item.icon.." "..item.name else "⌂ "..plans.names[plan]
+	local label = if item then item.name else "⌂ "..plans.names[plan]
 	local station = plans.station[plan] or "A mano"
 	recipe.Text = label.." · "..station.." · "..string.format("%.1f s",plans.duration(plan)*quantity).."\n"..table.concat(cost," + ")
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -662,7 +663,13 @@ while task.wait(0.2) do
 		local item = player:GetAttribute("Slot" .. i)
 		local count = player:GetAttribute("Count" .. i) or 1
 		local entry = item and items[item]
-		b.Text = if entry then entry.icon .. " ×" .. count .. "\n" .. item else item or tostring(i)
+		if b:GetAttribute("ShownItem")~=item then
+			local old=b:FindFirstChild("Badge")
+			if old then old:Destroy() end
+			if entry then badge(b,entry.category,entry.id) end
+			b:SetAttribute("ShownItem",item)
+		end
+		b.Text = if entry then "  ×" .. count .. "\n" .. item else item or tostring(i)
 		b.TextColor3 = Color3.fromHex(if entry and entry.tier == "Raro" then "8DDCFF"
 			elseif entry and entry.tier == "Poco común" then "A6FFBC" else "FFF4D9")
 		b.BackgroundColor3 = Color3.fromHex(if selected == i then "287D74" else "17414A")

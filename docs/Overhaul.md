@@ -61,3 +61,7 @@ La última muerte deja un marcador si quedan aliados vivos. Un compañero a diez
 ## 16 · Tres muelles con grupos, privacidad y reglas seleccionables
 
 Las tres colas comparten puerto y garantizan pertenencia única. En cooperativo, el líder elige máximo de dos a cuatro y puede introducir un código de seis cifras sin publicarlo. Vigilia inicia en 61 de hostilidad. Fácil, Normal y Difícil cambian vidas y daño. La salida individual ignora el aforo. El lobby social requiere configurar externamente la capacidad del lugar. El servidor local conserva una ronda a la vez. Comprobar reservas y fallos en una experiencia de prueba. Músicos, fauna y parte de la ambientación pendientes.
+
+## 17 · Iconos de inventario y lectura visual tras la primera partida en Studio
+
+En Play individual con FastTest, semilla 42, se comprobó el embarque mediante evento de cliente, recogida con prompts, cuerda, fogata, panel de mochila y retrato de Equipo. La generación de terreno indicó 814 ms en la primera ejecución. La prueba mostró iconos sin glifo y frondas redondeadas en exceso. Se sustituyeron por marcas de categoría y elipsoides. No se han completado todas las pantallas ni la revisión en móvil y mando.

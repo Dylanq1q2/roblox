@@ -10,6 +10,11 @@ local function part(parent: Instance,name: string,c: CFrame,size: Vector3,color:
 	p.Parent = parent
 	return p
 end
+local function oval(node: Part)
+	local mesh=Instance.new("SpecialMesh")
+	mesh.MeshType=Enum.MeshType.Sphere
+	mesh.Parent=node
+end
 local function pole(parent: Instance,a: Vector3,b: Vector3,w: number,color: string): Part
 	local p = part(parent,"Tronco",cf((a+b)/2,b)*rot(0,math.pi/2,0),v((a-b).Magnitude,w,w),color,wood)
 	p.Shape = Enum.PartType.Cylinder
@@ -35,11 +40,11 @@ function S.tree(parent: Instance,base: CFrame,item: string,corrupt: boolean): Pa
 		local color = if corrupt then (if i%2==0 then "8B4BA8" else "613C83") elseif i%2==0 then "499753" else "1E7459"
 		if palm then
 			local blade = part(trunk,"Fronda",c*cf(3,0,0)*rot(0,0,0.14),v(6,0.65,2.5)*size,color,leaf)
-			blade.Shape = Enum.PartType.Ball
-			part(trunk,"Punta",c*cf(6,-1.1,0)*rot(0,0,-0.73),v(5,0.42,1.7)*size,color,leaf).Shape = Enum.PartType.Ball
+			oval(blade)
+			oval(part(trunk,"Punta",c*cf(6,-1.1,0)*rot(0,0,-0.73),v(5,0.42,1.7)*size,color,leaf))
 		else
 			local crown = part(trunk,"Copa",c*cf(i%3+1,i%3*1.6,0),v(9,6,8)*size,color,leaf)
-			crown.Shape = Enum.PartType.Ball
+			oval(crown)
 			if i==3 then pole(trunk,(c*cf(3,-1,0)).Position,(c*cf(3,-8,0)).Position,0.18,"417238") end
 		end
 		if item~="Madera" and i%2==0 then
@@ -114,7 +119,7 @@ function S.harbor()
 	for _,x in {-8,8} do
 		pole(harbor,v(x,0,552),v(x,16,552),1.6,"804931")
 	end
-	local sign = part(harbor,"Pórtico",cf(0,14,552),v(21,4,1),"173C48",planks)
+	local sign = part(harbor,"Pórtico",cf(0,12,552),v(21,4,1),"173C48",planks)
 	local face = Instance.new("SurfaceGui",sign)
 	face.Face = Enum.NormalId.Back
 	face.CanvasSize = Vector2.new(840,160)

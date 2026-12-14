@@ -14,7 +14,8 @@ local function appear(at: Vector3,eye: Vector3)
 	local function piece(x: number,y: number,z: number,w: number,h: number,color: string)
 		local part=Instance.new("Part")
 		part.Size,part.CFrame=Vector3.new(w,h,w),base*CFrame.new(x,y,z)
-		part.Shape,part.Anchored=Enum.PartType.Ball,true
+		part.Anchored=true
+		Instance.new("SpecialMesh",part).MeshType=Enum.MeshType.Sphere
 		part.CanCollide,part.CanQuery,part.CanTouch,part.CastShadow=false,false,false,false
 		part.Color,part.Transparency=Color3.fromHex(color),1
 		part.Material=Enum.Material.Neon

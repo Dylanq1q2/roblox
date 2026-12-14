@@ -28,14 +28,15 @@ local function spawnMob(name: string, pos: Vector3)
 	mob.Anchored = true
 	mob.CanCollide = false
 	mob.Color = Color3.fromHex(E.kinds[name].color)
-	mob.Shape = Enum.PartType.Ball
+	Instance.new("SpecialMesh",mob).MeshType=Enum.MeshType.Sphere
 	mob:SetAttribute("Home",pos)
 	mob:SetAttribute("State","Patrol")
 	mob.Position = pos + Vector3.yAxis * (mob.Size.Y / 2)
 	mob.Parent = workspace
 	local function limb(offset: CFrame,size: Vector3,color: Color3)
 		local node=Instance.new("Part")
-		node.Shape,node.Size,node.Color=Enum.PartType.Ball,size,color
+		node.Size,node.Color=size,color
+		Instance.new("SpecialMesh",node).MeshType=Enum.MeshType.Sphere
 		node.CanCollide,node.CanTouch,node.Massless=false,false,true
 		node.CFrame=mob.CFrame*offset
 		local joint=Instance.new("WeldConstraint",node)

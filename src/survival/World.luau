@@ -25,7 +25,7 @@ local function block(
 	p.Material = material
 	p.CanTouch = false
 	if name ~= "Cristal" and name ~= "Resina" and name ~= "Corteza" then
-		p.Shape = Enum.PartType.Ball
+		Instance.new("SpecialMesh",p).MeshType = Enum.MeshType.Sphere
 	end
 	p.Parent = parent
 	return p
