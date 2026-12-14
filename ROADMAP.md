@@ -8,7 +8,7 @@ Orden de trabajo de Dylan sobre los criterios de docs/Alpha.md y las fases de do
 - Siguiente comprobación en Studio según docs/Pruebas.md. Revisar aparición, reaparición, desconexiones, disputa de recursos, costes, duplicados, latencia, rendimiento y dos rondas consecutivas. Pendiente comprobar conexión del complemento y entrada táctil y mando.
 
 ## 2 · Combate y supervivencia
-- Código previo de puños, animación local y aviso de impacto. Pendientes combos, esquiva con energía, bloqueo, indicadores de daño, barras, efectos, sonidos, estados, equipamiento, armaduras, herramientas, comportamiento y premios de criaturas, reanimación cooperativa.
+- Código previo de puños, animación local y aviso de impacto. Código y prueba de combo, esquiva y bloqueo. Código de daño, barras, obstrucción de ataques y una baya al vencer una criatura común si cabe. Pendientes efectos, sonidos, estados adicionales, equipamiento, armaduras, herramientas, navegación y reanimación cooperativa.
 
 ## 3 · Inventario y fabricación
 - Código previo de 20 espacios, cinco accesos por teclado, consumo, descarte, movimiento y recetas. Pendientes iconos, pilas, cantidades, rarezas, detalles, arrastre, equipamiento, ampliación, separación, orden, categorías, desbloqueos, estaciones, almacenamiento compartido y cocina.

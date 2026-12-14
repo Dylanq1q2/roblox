@@ -14,6 +14,8 @@ Para acortar la prueba añade a Workspace el atributo booleano FastTest con valo
 
 - En FastTest dejar vivo al Guardián al amanecer. Debe seguir persiguiendo al grupo. Activar la baliza tarde, volver al puerto, embarcar y morir una vez. Deben quedar dos vidas. Vaciar la cola durante la cuenta atrás y comprobar que la siguiente espera vuelve a diez segundos.
 
+- Acertar tres veces a la misma criatura en intervalos de 0,44 a 1,2 s. El tercer golpe quita dos puntos si quedan suficientes. Probar esquiva (Q/L1, 25 de energía, 0,65 s) y bloqueo (R/R1, 15, 1,4 s) también con los botones. Comparten recarga de 2,5 s. Probar pared y recompensa única con dos atacantes.
+
 ## Alcance
 
 Un grupo por servidor. Modelos geométricos, persecución directa sin navegación de obstáculos, piezas sencillas y cofre de una madera. La armadura solo tiene indicador. El núcleo es un recurso del grupo. Hay tres clases, una mascota y una tienda de prueba. Los precios del documento de diseño no están activos.

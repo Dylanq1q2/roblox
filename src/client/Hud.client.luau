@@ -250,11 +250,21 @@ game:GetService("UserInputService").InputBegan:Connect(function(input, used)
 		punch()
 	end
 end)
+local function defend(kind: string)
+	if player:GetAttribute("Playing") and not menu.Visible then action:FireServer(kind) end
+end
+local dodge = button(ui, "Esquiva", 0, 0, 104, function() defend("Dodge") end)
+local block = button(ui, "Bloqueo", 0, 0, 104, function() defend("Block") end)
+game:GetService("UserInputService").InputBegan:Connect(function(input, used)
+	if used then return end
+	if input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonL1 then defend("Dodge") end
+	if input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonR1 then defend("Block") end
+end)
 local hitUntil = 0
-action.OnClientEvent:Connect(function(event, name, hp)
+action.OnClientEvent:Connect(function(event, name, hp, damage, step)
 	if event == "Hit" then
 		hitUntil = os.clock() + 0.8
-		attack.Text = if hp == 0 then "¡Vencido!" else "−1 · " .. hp .. " HP"
+		attack.Text = if hp == 0 then "¡Vencido!" else "−" .. damage .. " · " .. hp .. " PV ×" .. step
 	end
 end)
 local profile = require(storage.Shared.Profile)
@@ -409,6 +419,15 @@ while task.wait(0.2) do
 	toggle.Visible = playing
 	attack.Visible = playing and not menu.Visible
 	attack.Position = if narrow then UDim2.new(1, -112, 0, 156) else UDim2.new(1, -112, 0, 46)
+	dodge.Visible, block.Visible = attack.Visible, attack.Visible
+	dodge.Position = UDim2.new(1, -112, 0, if narrow then 194 else 84)
+	block.Position = UDim2.new(1, -112, 0, if narrow then 232 else 122)
+	local now = workspace:GetServerTimeNow()
+	local cd = math.ceil((player:GetAttribute("GuardReady") or 0) - now)
+	local guarding = (player:GetAttribute("GuardUntil") or 0) > now
+	local kind = player:GetAttribute("GuardKind")
+	dodge.Text = if guarding and kind == "Dodge" then "¡Esquiva!" elseif cd > 0 then tostring(cd) else "Esquiva · 25"
+	block.Text = if guarding and kind == "Block" then "¡Bloqueo!" elseif cd > 0 then tostring(cd) else "Bloqueo · 15"
 	if os.clock() > hitUntil then
 		attack.Text = if os.clock() - lastPunch < 0.44 then "…" else "Puños"
 	end

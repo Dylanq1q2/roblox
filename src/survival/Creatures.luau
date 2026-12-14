@@ -2,11 +2,17 @@
 local E = require(game:GetService("ReplicatedStorage").Shared.Encounter)
 local S = require(script.Parent.Session)
 local players = game:GetService("Players")
+local Combat = require(game:GetService("ReplicatedStorage").Shared.Combat)
+local Inventory = require(script.Parent.Inventory)
+local guards: { [Player]: Combat.Guard } = {}
+local combos: { [Player]: { mob: Part, time: number, step: number } } = {}
 local C = {}
 local active: { [Part]: number } = {}
 local cooldown: { [Player]: number } = {}
 players.PlayerRemoving:Connect(function(p)
 	cooldown[p] = nil
+	guards[p] = nil
+	combos[p] = nil
 end)
 local summoned = false
 local wave = 0
@@ -48,8 +54,14 @@ local function spawnMob(name: string, pos: Vector3, color: Color3, boss: boolean
 	label.TextColor3 = Color3.fromRGB(255, 215, 179)
 	label.Font = Enum.Font.GothamBold
 	label.TextSize = 14
+	local maximum = active[mob]
+	local bar = Instance.new("Frame", tag)
+	bar.BorderSizePixel = 0
+	bar.Position = UDim2.fromScale(0, 0.88)
+	bar.BackgroundColor3 = Color3.fromHex("53E4CA")
 	local function refresh()
-		label.Text = name .. "  •  " .. active[mob] .. " HP"
+		bar.Size = UDim2.fromScale(active[mob] / maximum, 0.12)
+		label.Text = name .. "  •  " .. active[mob] .. " PV"
 	end
 	mob:GetAttributeChangedSignal("HP"):Connect(refresh)
 	refresh()
@@ -57,7 +69,9 @@ end
 
 local remote = game:GetService("ReplicatedStorage"):WaitForChild("Action") :: RemoteEvent
 remote.OnServerEvent:Connect(function(p, action)
-	if action ~= "Punch" or os.clock() < (cooldown[p] or 0) then
+	if action ~= "Punch" and action ~= "Block" and action ~= "Dodge" then return end
+	local now = workspace:GetServerTimeNow()
+	if now < (cooldown[p] or 0) then
 		return
 	end
 	local h = S.body(p)
@@ -65,7 +79,23 @@ remote.OnServerEvent:Connect(function(p, action)
 		return
 	end
 	local root = h.RootPart
-	cooldown[p] = os.clock() + 0.42
+	if action ~= "Punch" then
+		cooldown[p] = now + 0.12
+		local guard, energy = Combat.defend(action, now, p:GetAttribute("Energia"), guards[p])
+		if guard then
+			guards[p] = guard
+			p:SetAttribute("Energia", energy)
+			p:SetAttribute("GuardUntil", guard.expires)
+			p:SetAttribute("GuardReady", guard.ready)
+			p:SetAttribute("GuardKind", action)
+			if action == "Dodge" then
+				local direction = if h.MoveDirection.Magnitude > 0 then h.MoveDirection else -root.CFrame.LookVector
+				root:ApplyImpulse(direction * root.AssemblyMass * 32)
+			end
+		end
+		return
+	end
+	cooldown[p] = now + 0.42
 	local closest = math.huge
 	local target: Part? = nil
 	local params = RaycastParams.new()
@@ -87,11 +117,18 @@ remote.OnServerEvent:Connect(function(p, action)
 	if not target then
 		return
 	end
-	active[target] -= 1
-	remote:FireClient(p, "Hit", target.Name, active[target])
+	local last = combos[p]
+	local step, power = Combat.combo(if last and last.mob == target then last.step else 0,
+		if last then now - last.time else math.huge)
+	combos[p] = { mob = target, time = now, step = step }
+	local damage = math.min(power, active[target])
+	active[target] -= damage
+	remote:FireClient(p, "Hit", target.Name, active[target], damage, step)
 	if active[target] <= 0 then
 		if target.Name == "Guardián" then
 			workspace:SetAttribute("Core", true)
+		elseif Inventory.trade(p, {}, "Baya") then
+			p:SetAttribute("Aviso", "+ Baya")
 		end
 		active[target] = nil
 		target:Destroy()
@@ -105,10 +142,16 @@ function C.clear()
 	end
 	table.clear(active)
 	table.clear(cooldown)
+	table.clear(guards)
+	table.clear(combos)
 	summoned = false
 	wave = 0
 end
+local sight = RaycastParams.new()
+sight.RespectCanCollide = true
+sight.FilterType = Enum.RaycastFilterType.Include
 function C.tick(n: number, dark: boolean, second: number)
+	sight.FilterDescendantsInstances = { workspace.Isla }
 	if not summoned and E.awake(n, dark, workspace:GetAttribute("Hostility") or 0) then
 		summoned = true
 		spawnMob("Guardián", Vector3.new(32, 0, 0), Color3.fromRGB(63, 36, 95), true)
@@ -162,15 +205,17 @@ function C.tick(n: number, dark: boolean, second: number)
 			game:GetService("TweenService")
 				:Create(mob, TweenInfo.new(0.9, Enum.EasingStyle.Linear), { CFrame = goal })
 				:Play()
-		elseif second % 2 == 0 then
+		elseif second % 2 == 0 and not workspace:Raycast(mob.Position, delta, sight) then
 			local h = S.body(target)
+			local now = workspace:GetServerTimeNow()
+			local guard = guards[target]
 			if mob.Name == "Sombra" then
-				target:SetAttribute("Cordura", math.max(0, (target:GetAttribute("Cordura") or 100) - 8))
+				target:SetAttribute("Cordura", math.max(0, (target:GetAttribute("Cordura") or 100) - Combat.damage(8, now, guard)))
 			elseif h then
-				h:TakeDamage(
+				h:TakeDamage(Combat.damage(
 					(if mob.Name == "Guardián" then 10 else 4)
-						* (if workspace:GetAttribute("Weather") == "Luna roja" then 1.5 else 1)
-				)
+						* (if workspace:GetAttribute("Weather") == "Luna roja" then 1.5 else 1), now, guard
+				))
 			end
 		end
 	end

@@ -1,0 +1,13 @@
+--!strict
+local C = require("../src/shared/Combat")
+local dodge, energy = C.defend("Dodge", 10, 25, nil)
+assert(dodge and energy == 0 and C.damage(15, 10.1, dodge) == 0)
+assert(C.damage(15, 10.65, dodge) == 15)
+assert(not C.defend("Block", 12, 100, dodge))
+local block, left = C.defend("Block", 12.5, 15, dodge)
+assert(block and left == 0 and C.damage(10, 13, block) == 3)
+assert(not C.defend("Block", 20, 14, block))
+assert(not C.defend("Invalid", 20, 100, nil))
+local step, hit = C.combo(2, 1.2)
+assert(step == 3 and hit == 2 and C.combo(step, 0.5) == 1 and C.combo(2, 1.21) == 1)
+print("Combos, defensa, energía y recarga verificados")
