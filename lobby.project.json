@@ -10,6 +10,15 @@
     "ServerScriptService": {
       "Main": {
         "$path": "src/lobby"
+      },
+      "Dock": {
+        "$path": "src/server/Dock.luau"
+      },
+      "Progress": {
+        "$path": "src/survival/Progress.luau"
+      },
+      "Roles": {
+        "$path": "src/survival/Roles.luau"
       }
     },
     "Workspace": {
@@ -28,6 +37,13 @@
             0
           ],
           "Neutral": true
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
         }
       }
     }

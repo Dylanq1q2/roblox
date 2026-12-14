@@ -7,6 +7,7 @@ local function near(p: Player): BasePart?
 	return if h and h.Health > 0 then h.RootPart else nil
 end
 remote.OnServerEvent:Connect(function(p, action)
+	if p:GetAttribute("Loading") then return end
 	if action ~= "Skill" and action ~= "Role" and action ~= "Pet" then return end
 	local root = near(p)
 	if not root or not p:GetAttribute("Ready") then
@@ -19,6 +20,7 @@ remote.OnServerEvent:Connect(function(p, action)
 	p:SetAttribute("MenuTime", now + 0.2)
 	local role = p:GetAttribute("Role") or "Superviviente"
 	if not p:GetAttribute("Playing") then
+		if workspace:GetAttribute("ReservedRound") then return end
 		if action == "Role" then
 			p:SetAttribute("Role", R.next(role))
 		end

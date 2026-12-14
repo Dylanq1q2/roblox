@@ -17,6 +17,8 @@ Orden de trabajo de Dylan sobre los criterios de docs/Alpha.md y las fases de do
 - Código previo de rotación, cuadrícula, cimientos, paredes, puerta, ventana, escalera, tejado, fogata, cofre y colector. Código de previsualización verde y roja y pruebas de límites. Código y pruebas de desmontaje por propietario sin devolución, salvo baliza y cofre con contenido. Pendientes encaje modular, camas, cultivos, agua y almacenamiento ampliados, reparación, piedra y cooperación.
 
 ## 5 · Puerto
+- Código de Jugar desde botón o embarcadero, individual inmediato y un grupo cooperativo abierto de 2–4 con relevo de líder. Sustituye la cuenta atrás. Pruebas de permisos y capacidad. Carga, resultados y regreso local pendientes de Studio.
+- Viajes reservados entre dos lugares implementados y desactivados. Pendientes de prueba publicada autorizada según docs/Pruebas.md. No se han probado reservas, transferencia de clase y mascota, retorno ni conservación de premios entre servidores.
 - Código previo de lateral, tienda, clases, mascota, grupo, racha, ruleta y cofre. Código de guía, resultados, aparición animada del premio y nivel provisional cada 200 XP hasta 100 con prueba de límites. Pendientes inventario permanente, misiones diarias y semanales, tiempo de juego, animación de apertura de cofre, logros, títulos, ajustes, dificultad y tutorial interactivo.
 
 ## 6 · Progresión

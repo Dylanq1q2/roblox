@@ -16,9 +16,9 @@ Antes de embarcar abre Racha, Ruleta o Cofre en el lateral. Cada premio se puede
 
 ## Jugar sin publicar
 
-Abre **survival.rbxlx** en Roblox Studio y pulsa Play. El puerto está integrado en ese lugar. El archivo lobby.rbxlx conserva la plataforma inicial independiente. No hacen falta dos lugares, identificadores ni claves.
+Abre **survival.rbxlx** en Roblox Studio y pulsa Play. El puerto está integrado en ese lugar. El archivo lobby.rbxlx permite probar el puerto independiente y la formación de grupos. Para jugar en Studio usa survival.rbxlx. No hacen falta dos lugares, identificadores ni claves.
 
-1. Elige clase y luciérnaga en el puerto. Acércate al mostrador verde y usa **Embarcar**. Hay diez segundos para que entren tus compañeros.
+1. Elige clase y luciérnaga en el puerto. Usa **Jugar** en el muelle o el botón **JUGAR**. Elige **Individual** para salir ya o **Cooperativo** para reunir a 2–4 personas. Los demás pulsan **Unirse al grupo**. El líder pulsa **Iniciar expedición** cuando todos estén cerca del muelle.
 2. Recoge cocos para la sed y mangos para el hambre. Pulsa Shift, L3 o Correr para alternar la carrera. La primera fila de la mochila permite usar consumibles con las teclas 1–5.
 3. Abre **Mochila** con B, Y del mando o el botón. Selecciona un objeto y luego una casilla libre para moverlo. Elige Usar para consumirlo. Soltar 1 elimina una unidad. Dividir separa media pila en un hueco libre. Ordenar agrupa hasta diez unidades y cambia también los accesos rápidos.
 4. Usa las flechas de la mochila para elegir receta. Pulsa su nombre para fabricar o confirmar la pieza frente al personaje. Gira antes de confirmar. Cierra la mochila para cancelar. Busca terreno despejado fuera del centro. Para desmontar una pieza propia mantén X o cruceta abajo durante dos segundos. No devuelve materiales. Vacía antes el cofre. La baliza queda protegida.

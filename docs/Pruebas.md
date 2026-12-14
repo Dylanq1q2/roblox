@@ -12,7 +12,7 @@ Para acortar la prueba añade a Workspace el atributo booleano FastTest con valo
 - Verificar daño, tres reapariciones, muerte definitiva y reinicio. Completar otra ronda con victoria y comprobar que el kit se consume una vez.
 - Medir rendimiento en dispositivo real y validar audio, visibilidad nocturna, movimiento y cámara antes de considerar una beta.
 
-- En FastTest dejar vivo al Guardián al amanecer. Debe seguir persiguiendo al grupo. Activar la baliza tarde, volver al puerto, embarcar y morir una vez. Deben quedar dos vidas. Vaciar la cola durante la cuenta atrás y comprobar que la siguiente espera vuelve a diez segundos.
+- En FastTest dejar vivo al Guardián al amanecer. Debe seguir persiguiendo al grupo. Activar la baliza tarde, volver al puerto, embarcar y morir una vez. Deben quedar dos vidas. Salir del grupo y volver a crearlo. Comprobar relevo de líder, bloqueo del quinto jugador, salida individual sin cuenta atrás, carga y resultados durante seis segundos.
 
 - Acertar tres veces a la misma criatura en intervalos de 0,44 a 1,2 s. El tercer golpe quita dos puntos si quedan suficientes. Probar esquiva (Q/L1, 25 de energía, 0,65 s) y bloqueo (R/R1, 15, 1,4 s) también con los botones. Comparten recarga de 2,5 s. Probar pared y recompensa única con dos atacantes.
 
@@ -20,10 +20,16 @@ Para acortar la prueba añade a Workspace el atributo booleano FastTest con valo
 
 ## Alcance
 
-Un grupo por servidor. Modelos geométricos, persecución directa sin navegación de obstáculos, piezas sencillas y cofre de una madera. La armadura solo tiene indicador. El núcleo es un recurso del grupo. Hay tres clases, una mascota y una tienda de prueba. Los precios del documento de diseño no están activos.
+En local se juega una expedición por servidor a la vez. El puerto independiente reúne un grupo cooperativo a la vez y admite salidas individuales separadas. Modelos geométricos, persecución directa sin navegación de obstáculos, piezas sencillas y cofre de una madera. La armadura solo tiene indicador. El núcleo es un recurso del grupo. Hay tres clases, una mascota y una tienda de prueba. Los precios del documento de diseño no están activos.
 
 La persistencia opcional requiere una experiencia de prueba separada con acceso a DataStore y el atributo TestPersistence activado. El almacén Wildlands_Test_v1 es experimental. No usar con datos de producción. En el entorno aislado probar lectura fallida, versión desconocida y desaparición de un registro tras leerlo. Verificar que se rechazan las escrituras sin sustituir el registro por valores iniciales. Quedan fuera del prototipo la publicación, los cobros, el emparejamiento entre servidores y las funciones de progresión avanzada.
 
 ## Interacciones del puerto y combate
 
 Abrir Cómo jugar y cerrarlo. Tras la partida revisar noches y hostilidad en Resultados y guía. Antes de embarcar, reclamar racha, girar una vez y abrir el cofre. Comprobar el saldo y repetir para verificar que cada recompensa se acredita una vez. Comprar el kit y verificar que no hay cobros en Robux. Tras embarcar, probar clic izquierdo, F, R2 y el botón Puños contra una criatura cercana. Verificar que la mochila bloquea el ataque, que una pared impide acertar y que el equipo recibe un único núcleo al vencer al Guardián.
+
+## Viaje reservado experimental
+
+Desactivado por defecto. Solo con autorización en una experiencia de prueba publicada con dos lugares del mismo universo y el lobby como inicio. Configurar en ambos Workspace.TestPersistence y ServerScriptService.EnableTravel como atributos booleanos verdaderos. En ServerScriptService del lobby indicar SurvivalPlaceId y en el de la isla LobbyPlaceId como atributos numéricos con los identificadores reales. Verificar acceso al almacén de prueba en ambos antes de activar los viajes. No se transfieren saldos mediante TeleportData. El kit de sesión solo se ofrece en local.
+
+Probar dos salidas consecutivas mientras la primera sigue jugando. Comprobar servidores distintos, integrantes, clase, mascota, resultados, saldo tras volver y fallo de reserva. La isla espera hasta 30 segundos tras la primera admisión y comienza con los perfiles listos. Probar llegada tardía y fallo parcial. Tras tres fallos de regreso hay que volver a entrar manualmente. Studio solo permite comprobar el flujo local.

@@ -91,6 +91,7 @@ players.PlayerRemoving:Connect(function(p)
 	last[p] = nil
 end)
 remote.OnServerEvent:Connect(function(p, kind)
+	if workspace:GetAttribute("ReservedRound") then return end
 	if kind ~= "Daily" and kind ~= "Spin" and kind ~= "Chest" and kind ~= "Supply" then
 		return
 	end
@@ -99,6 +100,7 @@ remote.OnServerEvent:Connect(function(p, kind)
 		not data
 		or not p:GetAttribute("Ready")
 		or p:GetAttribute("Queued")
+		or p:GetAttribute("Loading")
 		or p:GetAttribute("Playing")
 		or p:GetAttribute("Buying")
 		or os.clock() < (last[p] or 0)
@@ -109,7 +111,7 @@ remote.OnServerEvent:Connect(function(p, kind)
 	local day = math.floor(os.time() / 86400)
 	local index = random:NextInteger(1, #P.wheel)
 	local id = game:GetService("HttpService"):GenerateGUID(false)
-	if kind == "Supply" and p:GetAttribute("Supply") then
+	if kind == "Supply" and (workspace:GetAttribute("SeparateLobby") or p:GetAttribute("Supply")) then
 		return
 	end
 	local function apply(old: P.Data?): P.Data

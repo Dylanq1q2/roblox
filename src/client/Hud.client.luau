@@ -381,12 +381,22 @@ local info = button(ui, "Guía", 0, 0, 190, function()
 	popup.Visible = true
 end)
 titles.Guide = "Expedición"
+local boarding = require(script.Parent.Boarding)(ui)
 local function lobby(playing: boolean)
 	local waiting = player:GetAttribute("Queued")
-	if playing or waiting then
+	if playing or waiting or player:GetAttribute("Loading") then
 		close()
 	end
 	local open = popup.Visible
+	if boarding(playing, open) or (not playing and workspace:GetAttribute("ReservedRound")) then
+		port.Visible = workspace:GetAttribute("ReservedRound") == true and not player:GetAttribute("Loading")
+		score.Visible = false
+		roleButton.Visible = false
+		petButton.Visible = false
+		rail.Visible = false
+		info.Visible = false
+		return
+	end
 	info.Visible = not playing and not waiting and not open
 	info.Position = if ui.Size.X.Offset < 510 then UDim2.fromOffset(128, 156) else UDim2.new(0.5, -95, 0, 156)
 	local nights = player:GetAttribute("LastNights")
@@ -398,6 +408,7 @@ local function lobby(playing: boolean)
 	local day = math.floor(workspace:GetServerTimeNow() / 86400)
 	for key, b in buttons do
 		local free = key ~= "Premium" and key ~= "Supply" and (player:GetAttribute(key .. "Day") or -1) < day
+		b.Visible = key ~= "Supply" or not workspace:GetAttribute("SeparateLobby")
 		b.Text = titles[key] .. (if free then "  ●" else "")
 	end
 	if not open then
@@ -489,7 +500,7 @@ while task.wait(0.2) do
 		.. " · "
 		.. (
 			if player:GetAttribute("Queued")
-				then "Salida en " .. (workspace:GetAttribute("Boarding") or 10)
+				then "Reuniendo grupo"
 				elseif workspace:GetAttribute("Phase") == "Puerto" then "Embarca en el mostrador verde"
 				else "Partida en curso"
 		)

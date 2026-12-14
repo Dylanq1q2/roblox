@@ -9,6 +9,7 @@ local Progress = require(script.Parent.Progress)
 require(script.Parent.Roles)
 local Port = require(script.Parent.Port)
 local generateWorld = require(script.Parent.World)
+local Travel = require(script.Parent.Travel)
 local lighting = game:GetService("Lighting")
 local fixedSeed = workspace:GetAttribute("IslandSeed")
 local round = 0
@@ -20,13 +21,15 @@ while true do
 	workspace:SetAttribute("Core", false)
 	workspace:SetAttribute("Beacon", false)
 	workspace:SetAttribute("Phase", "Puerto")
+	workspace:SetAttribute("ReservedRound", Travel.enabled)
 	lighting.ClockTime = 12
 	lighting.FogEnd = 900
+	local group = if Travel.enabled then Travel.arrive() else Port.waitGroup()
+	task.wait(0.5)
 	generateWorld()
-	local group = Port.waitGroup()
 	local cleanups = {}
 	for _, p in group do
-		table.insert(cleanups, Port.deploy(p))
+		if p.Parent then table.insert(cleanups, Port.deploy(p)) end
 	end
 	local matchId = game:GetService("HttpService"):GenerateGUID(false)
 	local start = workspace:GetServerTimeNow()
@@ -90,6 +93,7 @@ while true do
 		if not p.Parent then
 			continue
 		end
+		local coins, xp = p:GetAttribute("Coins"), p:GetAttribute("XP")
 		Progress.finish(
 			p,
 			matchId,
@@ -97,11 +101,19 @@ while true do
 			math.floor(elapsed / Rules.period),
 			anger
 		)
-		p:SetAttribute("Buying", false)
+		p:SetAttribute("PrizeCoins", p:GetAttribute("Coins") - coins)
+		p:SetAttribute("PrizeXP", p:GetAttribute("XP") - xp)
+		p:SetAttribute("ResultsUntil", workspace:GetServerTimeNow() + 6)
+		p:SetAttribute("Buying", Travel.enabled)
 		task.spawn(function()
 			if p.Parent then
 				p:LoadCharacterAsync()
 			end
 		end)
+	end
+	if Travel.enabled then
+		task.wait(6)
+		Travel.returnToPort(group)
+		break
 	end
 end
