@@ -198,6 +198,7 @@ return function()
 	end
 	workspace:SetAttribute("Sanctuary",false)
 	require(script.Parent.Landmarks)(world)
+	require(script.Parent.Harvest).fishing(world,seed)
 	workspace:SetAttribute("MapProgress",100)
 	return function(weather: string,cycle: number)
 		if weather=="Renacimiento" then

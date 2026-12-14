@@ -37,3 +37,7 @@ Recetas y Construir abren listas desplazables. Las flechas se conservan. Se fabr
 ## 10 · Apoyos de construcción, refuerzo y cofres compartidos
 
 Tejados sobre pared, ventana, puerta o pilar. Los pisos superiores se apoyan en tejados. No se permite quitar soportes con piezas encima ni desmontar un cofre con contenido. El cofre ofrece 20 huecos y transferencias unitarias. Añadidos cama, luz y refuerzo con piedra. Pendiente comprobar solapamientos, especialmente la vista previa y las escaleras. El mantenimiento necesita todavía desgaste ambiental.
+
+## 11 · Cultivar calabazas y pescar en dos aguas
+
+Parcela y semilla requieren riego o lluvia. El invernadero mantiene el riego. El abono acelera el crecimiento. Equipar caña y pulsar junto al poste del lago o de costa cuando pase de turquesa a dorado. Ventana de 1,8 s y tres especies para cocinar. Probar latencia y visibilidad del poste. Fauna ambiental, domesticación y registro permanente de capturas pendientes.

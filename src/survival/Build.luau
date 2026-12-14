@@ -100,6 +100,7 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any, quantity: a
 	part:SetAttribute("Health",100)
 	if i==14 then p:SetAttribute("MadeFire",true) end
 	if i==13 then p:SetAttribute("MadeRoof",true) end
+	if i==27 or i==28 then require(script.Parent.Harvest).plot(part,i==28) end
 	if i==29 then
 		part.Material = Enum.Material.Neon
 		part.Color = Color3.fromHex("FFBD70")
