@@ -49,3 +49,7 @@ El servidor avisa un segundo antes de aplicar el efecto. El Guardián gana alcan
 ## 13 · Hacer que la isla responda al uso de recursos
 
 Después de once extracciones cada cuarta acción suma presión. Menos de cinco al cambiar el ciclo reduce seis puntos. Se conservan tala y replantación. Los cinco estados alteran color de la hierba, niebla, radio de percepción, previsión del próximo ciclo y recompensas. Desde Agresiva aparecen refuerzos nocturnos. Comprobar si el grupo de cuatro necesita otro umbral.
+
+## 14 · Ecos locales de baja cordura
+
+Con menos de 35 de cordura la cámara puede encontrar una silueta periférica de 1,8 s. La semilla y el jugador condicionan la aparición. Movimiento reducido suprime estos ecos y el contraste de estrés. Sin colisión, daño ni cambios de control. Audio de pasos y susurros pendiente de licencia.

@@ -14,13 +14,14 @@ local sky = lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky",lighting
 sky.StarCount = 3200
 lighting.GlobalShadows = true
 lighting.ShadowSoftness = 0.47
+local Style = require(script.Parent.Style)
 local effect = Instance.new("ColorCorrectionEffect", lighting)
 local cue = Instance.new("Sound", game:GetService("SoundService"))
 cue.SoundId = "rbxasset://sounds/electronicpingshort.wav"
 cue.Volume = 0.25
 local function update()
 	local active = player:GetAttribute("Playing")
-	local stress = if active then math.clamp((40 - (player:GetAttribute("Cordura") or 100)) / 40, 0, 1) else 0
+	local stress = if active and not Style.reduced then math.clamp((40 - (player:GetAttribute("Cordura") or 100)) / 40, 0, 1) else 0
 	local night = active and workspace:GetAttribute("Phase") == "Noche"
 	local weather = if active then workspace:GetAttribute("Weather") or "Despejado" else "Despejado"
 	local biome = if active then player:GetAttribute("Biome") or "" else ""
