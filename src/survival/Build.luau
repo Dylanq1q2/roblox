@@ -34,24 +34,25 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any)
 	end
 	if
 		typeof(pos) ~= "Vector3"
-		or not (pos.Magnitude < 400)
+		or not (pos.Magnitude < 500)
 		or typeof(r) ~= "number"
 		or not (r % 1 == 0 and r >= 0 and r < 4)
 	then
 		return
 	end
 	local x, z = P.snap(pos.X), P.snap(pos.Z)
-	local at = Vector3.new(x, 0, z)
-	local key = tostring(workspace:GetAttribute("Round")) .. ":" .. x .. ":" .. z
-	if not P.canPlace(at.Magnitude, (at - root.Position).Magnitude, true, not occupied[key]) then
-		return
-	end
 	local filter = RaycastParams.new()
 	filter.FilterType = Enum.RaycastFilterType.Include
-	filter.FilterDescendantsInstances = { workspace.Isla }
-	local hit = workspace:Raycast(at + Vector3.yAxis * 10, -Vector3.yAxis * 12, filter)
-	if not hit or not hit.Instance:GetAttribute("Ground") then
-		p:SetAttribute("Aviso", "Busca suelo libre")
+	filter.FilterDescendantsInstances = { workspace.Isla, workspace.Terrain }
+	local height = P.support(x,z,function(px,pz)
+		local hit = workspace:Raycast(Vector3.new(px,root.Position.Y+12,pz),-Vector3.yAxis*32,filter)
+		if not hit or hit.Instance ~= workspace.Terrain or hit.Material == Enum.Material.Water then return nil end
+		return hit.Position.Y
+	end)
+	local at = Vector3.new(x,height or 0,z)
+	local key = tostring(workspace:GetAttribute("Round")) .. ":" .. x .. ":" .. z
+	if not height or not P.canPlace(at.Magnitude, (at-root.Position).Magnitude, x*x+z*z>=144, not occupied[key]) then
+		p:SetAttribute("Aviso","Busca suelo libre y estable")
 		return
 	end
 	if i == 17 then
@@ -69,7 +70,7 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any)
 	part.Name = name
 	part.Anchored = true
 	part.Size = Vector3.new(d[1], d[2], d[3])
-	part.CFrame = CFrame.new(x, d[4], z)
+	part.CFrame = CFrame.new(x, height+d[4], z)
 		* CFrame.Angles(0, r * math.pi / 2, 0)
 		* CFrame.Angles(if i == 12 then math.rad(26) else 0, 0, 0)
 	part.Material = Enum.Material.WoodPlanks

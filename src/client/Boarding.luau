@@ -92,7 +92,7 @@ return function(ui: Frame, remote: RemoteEvent)
 		back.Visible = not locked
 		title.Text = if loading then "Preparando viaje…" elseif results then player:GetAttribute("Result") or "Resultados"
 			elseif queued then "Tripulación · " .. size .. "/4" else "CREAR PARTIDA"
-		detail.Text = if loading then "THE WILDLANDS"
+		detail.Text = if loading then "THE WILDLANDS   ·   " .. (workspace:GetAttribute("MapProgress") or 0) .. "%"
 			elseif results then string.format("%d noches · +%d monedas · +%d XP", player:GetAttribute("LastNights") or 0,
 				player:GetAttribute("PrizeCoins") or 0, player:GetAttribute("PrizeXP") or 0)
 				.. (if player:GetAttribute("MissionCompleted") then "\nMisión diaria · 25 XP incluidos" else "")

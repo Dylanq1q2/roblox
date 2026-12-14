@@ -1,5 +1,6 @@
 --!strict
 local Session = require(script.Parent.Session)
+local Landscape = require(script.Parent.Landscape)
 local P = {}
 local dock = require(script.Parent.Dock)
 P.waitGroup = dock.waitGroup
@@ -21,7 +22,8 @@ function P.deploy(p: Player)
 			or not root or not h or not h:IsA("Humanoid") or h.Health <= 0 then
 			return
 		end
-		character:PivotTo(CFrame.new(0, 5, 0))
+		local spawnPoint = Landscape.floor(0,0) or Vector3.new(0,12,0)
+		character:PivotTo(CFrame.new(spawnPoint + Vector3.yAxis * 5))
 		if death then death:Disconnect() end
 		death = h.Died:Once(function()
 			if not active or p.Character ~= character or not p:GetAttribute("Playing") then

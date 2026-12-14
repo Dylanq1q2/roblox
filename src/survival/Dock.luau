@@ -2,7 +2,7 @@
 local Players = game:GetService("Players")
 local Match = require(game:GetService("ReplicatedStorage").Shared.Match)
 local port = workspace:WaitForChild("Spawn") :: SpawnLocation
-port.Position = Vector3.new(0, 3, 278)
+port.Position = Vector3.new(0, 3, 568)
 port.Transparency = 1
 port.CanCollide = false
 local function plank(x: number, y: number, z: number, w: number, h: number, d: number)
@@ -11,10 +11,11 @@ local function plank(x: number, y: number, z: number, w: number, h: number, d: n
 	p.Material = Enum.Material.WoodPlanks
 	p.Color = Color3.fromRGB(142, 90, 54)
 	p.Size = Vector3.new(w, h, d)
-	p.Position = Vector3.new(x, y, 278 + z)
+	p.Position = Vector3.new(x, y, 568 + z)
 	p.Parent = workspace
 	return p
 end
+workspace.Terrain:FillBlock(CFrame.new(0,-16,568),Vector3.new(896,32,240),Enum.Material.Water)
 plank(0, 2, 0, 42, 1, 42)
 for _, x in { -20, 20 } do
 	for _, z in { -19, 0, 19 } do

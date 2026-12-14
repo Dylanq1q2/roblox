@@ -57,6 +57,17 @@ P.shape = {
 	{ 4, 2, 4, 1 },
 	{ 2, 10, 2, 5 },
 }
+function P.support(x: number,z: number, probe: (number,number)->number?): number?
+	local center = probe(x,z)
+	if not center or center < 1 then return nil end
+	for _,dx in {-3.5,3.5} do
+		for _,dz in {-3.5,3.5} do
+			local height = probe(x+dx,z+dz)
+			if not height or height<1 or math.abs(height-center)>1 then return nil end
+		end
+	end
+	return center
+end
 function P.canPlace(radius: number, distance: number, ground: boolean, free: boolean): boolean
 	return radius >= 12 and distance <= 17 and ground and free
 end

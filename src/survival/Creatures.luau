@@ -1,5 +1,6 @@
 --!strict
 local E = require(game:GetService("ReplicatedStorage").Shared.Encounter)
+local Landscape = require(script.Parent.Landscape)
 local S = require(script.Parent.Session)
 local players = game:GetService("Players")
 local Combat = require(game:GetService("ReplicatedStorage").Shared.Combat)
@@ -151,10 +152,10 @@ local sight = RaycastParams.new()
 sight.RespectCanCollide = true
 sight.FilterType = Enum.RaycastFilterType.Include
 function C.tick(n: number, dark: boolean, second: number)
-	sight.FilterDescendantsInstances = { workspace.Isla }
+	sight.FilterDescendantsInstances = { workspace.Isla, workspace.Terrain }
 	if not summoned and E.awake(n, dark, workspace:GetAttribute("Hostility") or 0) then
 		summoned = true
-		spawnMob("Guardián", Vector3.new(32, 0, 0), Color3.fromRGB(63, 36, 95), true)
+		spawnMob("Guardián", Landscape.floor(24,0) or Vector3.new(24,12,0), Color3.fromRGB(63, 36, 95), true)
 	end
 	if dark and wave ~= n then
 		wave = n
@@ -172,7 +173,7 @@ function C.tick(n: number, dark: boolean, second: number)
 				then "Sombra"
 				elseif tile.Name == "Playa" then "Cangrejo"
 				else "Acechador"
-			spawnMob(kind, tile.Position * Vector3.new(1, 0, 1), tile.Color:Lerp(Color3.new(), 0.55), false)
+			spawnMob(kind, tile.Position, tile.Color:Lerp(Color3.new(), 0.55), false)
 		end
 	end
 	for mob in active do
@@ -201,6 +202,9 @@ function C.tick(n: number, dark: boolean, second: number)
 		end
 		if distance > 6 then
 			local pos = mob.Position + delta.Unit * math.min(distance - 5, if mob.Name == "Cangrejo" then 3 else 6)
+			local floor = Landscape.floor(pos.X,pos.Z,mob.Position.Y+8)
+			if not floor or floor.Y < 0 then continue end
+			pos = floor + Vector3.yAxis * mob.Size.Y/2
 			local goal = CFrame.lookAt(pos, pos + delta)
 			game:GetService("TweenService")
 				:Create(mob, TweenInfo.new(0.9, Enum.EasingStyle.Linear), { CFrame = goal })

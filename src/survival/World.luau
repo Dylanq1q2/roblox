@@ -5,12 +5,7 @@ local Island = require(game:GetService("ReplicatedStorage").Shared.Island)
 local action = game:GetService("ReplicatedStorage"):WaitForChild("Action") :: RemoteEvent
 local v = Vector3.new
 local rgb = Color3.fromRGB
-local ground: { [string]: { material: Enum.Material, color: Color3 } } = {
-	Playa = { material = Enum.Material.Sand, color = rgb(244, 207, 139) },
-	["Bosque tropical"] = { material = Enum.Material.Grass, color = rgb(67, 145, 77) },
-	Pantano = { material = Enum.Material.Mud, color = rgb(62, 95, 71) },
-}
-
+local Landscape = require(script.Parent.Landscape)
 local function block(
 	parent: Instance,
 	name: string,
@@ -174,27 +169,27 @@ return function()
 	local spawnPoint = workspace:WaitForChild("Spawn") :: SpawnLocation
 	spawnPoint.Transparency = 1
 	spawnPoint.CanCollide = false
-	local sea = workspace.Terrain
-	sea.WaterColor = rgb(20, 178, 180)
-	sea:FillBlock(CFrame.new(0, -16, 0), v(1024, 24, 1024), Enum.Material.Water)
+	Landscape.generate(seed)
 	local world = Instance.new("Folder")
 	world.Name = "Isla"
-	for _, cell in tiles do
-		local base = CFrame.new(cell.x * Island.size, 0, cell.z * Island.size)
-		local style = ground[cell.biome]
-		local tile = block(
-			world,
-			cell.biome,
-			base * CFrame.new(0, -4, 0),
-			v(Island.size, 8, Island.size),
-			style.color,
-			style.material
-		)
-		tile.CanCollide = true
-		tile:SetAttribute("Ground", true)
-		if cell.item then
-			resource(tile, base * CFrame.Angles(0, cell.angle, 0), cell.item)
-		end
-	end
 	world.Parent = workspace
+	local count = 0
+	local seen: {[string]: boolean} = {}
+	for _, cell in tiles do
+		if cell.height < 1 or (not cell.item and seen[cell.biome]) then continue end
+		local x,z = cell.x * Island.size, cell.z * Island.size
+		local pos = Landscape.floor(x,z)
+		if not pos or pos.Y < 0.6 then continue end
+		seen[cell.biome] = true
+		local tile = block(world,cell.biome,CFrame.new(pos),v(0.5,0.5,0.5),rgb(95,102,120),Enum.Material.Slate)
+		tile.Transparency = 1
+		tile.CanQuery = false
+		tile.CanTouch = false
+		if cell.item then
+			resource(tile, CFrame.new(pos)*CFrame.Angles(0,cell.angle,0), cell.item)
+		end
+		count += 1
+		if count % 32 == 0 then task.wait() end
+	end
+	workspace:SetAttribute("MapProgress",100)
 end

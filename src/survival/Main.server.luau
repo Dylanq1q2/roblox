@@ -91,6 +91,7 @@ while true do
 	local anger = workspace:GetAttribute("Hostility")
 	Creatures.clear()
 	workspace.Isla:Destroy()
+	require(script.Parent.Landscape).clear()
 	for _, p in group do
 		if not p.Parent then
 			continue
