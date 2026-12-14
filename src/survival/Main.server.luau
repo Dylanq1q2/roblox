@@ -72,6 +72,7 @@ while true do
 			continue
 		end
 		local outcome = if p:GetAttribute("Playing") then result else "Derrota"
+		p:SetAttribute("Buying", true)
 		p:SetAttribute("Playing", false)
 		p:SetAttribute("Correr", false)
 		require(script.Parent.Inventory).reset(p)
@@ -83,6 +84,7 @@ while true do
 			math.floor(previous / 240),
 			workspace:GetAttribute("Hostility")
 		)
+		p:SetAttribute("Buying", false)
 		task.spawn(function()
 			p:LoadCharacterAsync()
 		end)

@@ -1,6 +1,15 @@
 --!strict
 local P = {}
-export type Data = { version: number, coins: number, xp: number, wins: number, best: number, recent: { string } }
+export type Data = {
+	days: { [string]: number }?,
+	streak: number?,
+	version: number,
+	coins: number,
+	xp: number,
+	wins: number,
+	best: number,
+	recent: { string },
+}
 function P.new(): Data
 	return { version = 1, coins = 0, xp = 0, wins = 0, best = 0, recent = {} }
 end
@@ -27,6 +36,31 @@ function P.buy(data: Data, id: string): Data
 	end
 	local updated = P.award(data, id, false, 0, 0)
 	updated.coins -= 20
+	return updated
+end
+P.wheel = { 5, 10, 15, 20, 25, 50 }
+function P.claim(data: Data, kind: string, day: number, index: number): Data
+	if kind ~= "Daily" and kind ~= "Spin" and kind ~= "Chest" then
+		return data
+	end
+	local days: { [string]: number } = data.days or {}
+	if (days[kind] or -1) >= day then
+		return data
+	end
+	local updated = table.clone(data)
+	local copy = table.clone(days)
+	copy[kind] = day
+	updated.days = copy
+	if kind == "Daily" then
+		local streak = if days.Daily == day - 1 then (data.streak or 0) + 1 else 1
+		updated.streak = streak
+		updated.coins += 10 + 5 * ((streak - 1) % 7)
+	elseif kind == "Spin" then
+		updated.coins += P.wheel[index]
+	else
+		updated.xp += 25
+		updated.coins += 10
+	end
 	return updated
 end
 return P

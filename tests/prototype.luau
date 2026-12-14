@@ -44,3 +44,16 @@ end
 print("Reglas del prototipo y dimensiones verificadas")
 assert(E.inReach(6, 1, false) and not E.inReach(6, -1, false))
 assert(not E.inReach(9, 1, false) and E.inReach(9, 1, true))
+local d = Profile.claim(initial, "Daily", 10, 1)
+assert(d.coins == 10 and d.streak == 1 and not initial.days)
+assert(Profile.claim(d, "Daily", 10, 1) == d)
+local nextDay = Profile.claim(d, "Daily", 11, 1)
+assert(nextDay.coins == 25 and nextDay.streak == 2)
+assert(Profile.claim(nextDay, "Daily", 13, 1).streak == 1)
+for i, n in Profile.wheel do
+	local spin = Profile.claim(d, "Spin", 10, i)
+	assert(spin.coins == 10 + n and Profile.claim(spin, "Spin", 10, 2) == spin)
+	local chest = Profile.claim(spin, "Chest", 10, 1)
+	assert(chest.xp == 25 and chest.coins == 20 + n and Profile.claim(chest, "Chest", 10, 1) == chest)
+end
+assert(Profile.claim(d, "Robux", 12, 1) == d)

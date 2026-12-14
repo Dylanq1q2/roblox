@@ -257,10 +257,123 @@ action.OnClientEvent:Connect(function(event, name, hp)
 		attack.Text = if hp == 0 then "¡Vencido!" else "−1 · " .. hp .. " HP"
 	end
 end)
-local supply = button(ui, "", 0, 156, 244, function()
-	action:FireServer("Supply")
+local profile = require(storage.Shared.Profile)
+local tabs = { "Daily", "Spin", "Chest", "Supply", "Premium" }
+local titles: { [string]: string } =
+	{ Daily = "Racha", Spin = "Ruleta", Chest = "Cofre", Supply = "Tienda", Premium = "Robux" }
+local descriptions: { [string]: string } = {
+	Daily = "Días consecutivos · 10 a 40 monedas\nEl premio aumenta durante siete días.",
+	Spin = "Un giro gratis al día · seis premios con la misma probabilidad",
+	Chest = "Cofre del puerto\n10 monedas y 25 XP cada día",
+	Supply = "Kit de expedición\nAgua limpia y vendaje para tu próxima salida",
+	Premium = "Vista previa · Compras desactivadas\n\nMochila extra   79 R$\nMaratón   99 R$\nVIP   399 R$",
+}
+local rail = panel(ui, 8, 84, 108, 226)
+local popup = panel(ui, 0, 0, 350, 260)
+popup.AnchorPoint = Vector2.new(0.5, 0.5)
+popup.Position = UDim2.fromScale(0.5, 0.5)
+popup.Visible = false
+local tab = "Daily"
+local title = button(popup, "", 12, 10, 277, function() end)
+local detail = button(popup, "", 12, 48, 326, function() end)
+detail.TextWrapped = true
+detail.BackgroundTransparency = 1
+local wheel = panel(popup, 125, 94, 100, 100)
+wheel.BackgroundTransparency = 1
+for i, value in profile.wheel do
+	local a = (i - 1) * math.pi / 3
+	local token = button(wheel, tostring(value), 34 + 39 * math.sin(a), 34 - 39 * math.cos(a), 32, function() end)
+	token.BackgroundColor3 = Color3.fromHex(if i % 2 == 0 then "AD6829" else "196D69")
+end
+local pointer = button(popup, "▲", 159, 128, 32, function() end)
+pointer.BackgroundTransparency = 1
+local result = button(popup, "", 12, 184, 326, function() end)
+result.BackgroundTransparency = 1
+local busy = false
+local function close()
+	popup.Visible = false
+end
+button(popup, "×", 296, 10, 42, close)
+local claim = button(popup, "", 12, 216, 326, function()
+	if not busy and tab ~= "Premium" then
+		action:FireServer(tab)
+	end
 end)
-supply.Position = UDim2.new(0.5, -122, 0, 156)
+local buttons: { [string]: TextButton } = {}
+for i, key in tabs do
+	local b = button(rail, "", 6, 6 + (i - 1) * 44, 96, function()
+		tab = key
+		result.Text = ""
+		popup.Visible = true
+	end)
+	b.Size = UDim2.fromOffset(96, 38)
+	b.BackgroundColor3 = Color3.fromHex(({ "177363", "88532A", "5D498D", "16516A", "366437" })[i])
+	buttons[key] = b
+end
+action.OnClientEvent:Connect(function(event, key, text, index)
+	if event ~= "Reward" or tab ~= key then
+		return
+	end
+	if index > 0 then
+		busy = true
+		wheel.Rotation = 0
+		local spin = game:GetService("TweenService"):Create(
+			wheel,
+			TweenInfo.new(1.7, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+			{ Rotation = 1080 - 60 * (index - 1) }
+		)
+		spin:Play()
+		spin.Completed:Wait()
+		busy = false
+	end
+	if tab == key then
+		result.Text = text
+	end
+end)
+local function lobby(playing: boolean)
+	local waiting = player:GetAttribute("Queued")
+	if playing or waiting then
+		close()
+	end
+	local open = popup.Visible
+	rail.Visible = not playing and not waiting and not open
+	if playing then
+		return
+	end
+	local day = math.floor(workspace:GetServerTimeNow() / 86400)
+	for key, b in buttons do
+		local free = key ~= "Premium" and key ~= "Supply" and (player:GetAttribute(key .. "Day") or -1) < day
+		b.Text = titles[key] .. (if free then "  ●" else "")
+	end
+	if not open then
+		return
+	end
+	port.Visible = false
+	score.Visible = false
+	roleButton.Visible = false
+	petButton.Visible = false
+	local rolling = tab == "Spin"
+	wheel.Visible = rolling
+	pointer.Visible = rolling
+	title.Text = titles[tab] .. "   ·   " .. (player:GetAttribute("Coins") or 0) .. " monedas"
+	detail.Size = UDim2.fromOffset(326, if rolling then 40 else 128)
+	detail.Text = descriptions[tab]
+		.. (if tab == "Daily" then "\n\nRacha registrada · " .. (player:GetAttribute("Streak") or 0) else "")
+	result.Position = UDim2.fromOffset(12, if rolling then 188 else 172)
+	result.Size = UDim2.fromOffset(326, 26)
+	local used = (player:GetAttribute(tab .. "Day") or -1) >= day
+	claim.Visible = tab ~= "Premium"
+	claim.Text = if busy or player:GetAttribute("Buying")
+		then "Un momento…"
+		elseif tab == "Supply" then (if player:GetAttribute("Supply")
+			then "Kit listo"
+			elseif (player:GetAttribute("Coins") or 0) < 20 then "Necesitas 20 monedas"
+			else "Comprar · 20 monedas")
+		elseif used then "Reclamado · vuelve mañana (UTC)"
+		elseif rolling then "Girar gratis"
+		elseif tab == "Chest" then "Abrir cofre"
+		else "Reclamar"
+end
 while task.wait(0.2) do
 	local playing = player:GetAttribute("Playing") == true
 	local size = screen.AbsoluteSize
@@ -283,8 +396,6 @@ while task.wait(0.2) do
 				elseif workspace:GetAttribute("Core") then "Construye la baliza desde la mochila"
 				else "Vence al Guardián en la noche 5"
 		)
-	supply.Visible = not playing
-	supply.Text = if player:GetAttribute("Supply") then "Kit listo" else "Agua y vendaje · 20 monedas"
 	port.Visible = not playing
 	score.Visible = not playing
 	score.Text = string.format(
@@ -314,6 +425,13 @@ while task.wait(0.2) do
 				elseif workspace:GetAttribute("Phase") == "Puerto" then "Embarca en el mostrador verde"
 				else "Partida en curso"
 		)
+	if not playing and size.X / factor < 510 then
+		roleButton.Position = UDim2.fromOffset(128, 80)
+		petButton.Position = UDim2.fromOffset(128, 118)
+	else
+		petButton.Position = UDim2.new(0.5, -95, 0, 118)
+	end
+	lobby(playing)
 	local anger = workspace:GetAttribute("Hostility") or 0
 	status.Text = (workspace:GetAttribute("Weather") or "") .. " · " .. rules.hostility(anger) .. " " .. anger .. "%"
 	local left = workspace:GetAttribute("SecondsLeft") or 0

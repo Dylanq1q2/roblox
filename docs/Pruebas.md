@@ -17,3 +17,7 @@ Para acortar la prueba añade a Workspace el atributo booleano FastTest con valo
 Un grupo por servidor. Modelos geométricos, persecución directa sin navegación de obstáculos, piezas sencillas y cofre de una madera. La armadura solo tiene indicador. El núcleo es un recurso del grupo. Hay tres clases, una mascota y una tienda de prueba. Los precios del documento de diseño no están activos.
 
 La persistencia opcional requiere una experiencia de prueba separada con acceso a DataStore y el atributo TestPersistence activado. El almacén Wildlands_Test_v1 es experimental. No usar con datos de producción. Quedan fuera del prototipo la publicación, los cobros, el emparejamiento entre servidores y las funciones de progresión avanzada.
+
+## Interacciones del puerto y combate
+
+Antes de embarcar, reclamar racha, girar una vez y abrir el cofre. Comprobar el saldo y repetir para verificar que cada recompensa se acredita una vez. Comprar el kit y verificar que no hay cobros en Robux. Tras embarcar, probar clic izquierdo, F, R2 y el botón Puños contra una criatura cercana. Verificar que la mochila bloquea el ataque, que una pared impide acertar y que el equipo recibe un único núcleo al vencer al Guardián.

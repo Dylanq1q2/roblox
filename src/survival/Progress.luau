@@ -12,6 +12,10 @@ local function show(p: Player, data: P.Data)
 	p:SetAttribute("XP", data.xp)
 	p:SetAttribute("Wins", data.wins)
 	p:SetAttribute("Best", data.best)
+	p:SetAttribute("Streak", data.streak or 0)
+	for key, day in data.days or {} do
+		p:SetAttribute(key .. "Day", day)
+	end
 end
 local function retry(fn: () -> any): (boolean, any)
 	for i = 1, 3 do
@@ -69,39 +73,71 @@ for _, p in players:GetPlayers() do
 	task.spawn(G.load, p)
 end
 local remote = game:GetService("ReplicatedStorage"):WaitForChild("Action") :: RemoteEvent
-remote.OnServerEvent:Connect(function(p, action)
-	if
-		action ~= "Supply"
-		or not p:GetAttribute("Ready")
-		or p:GetAttribute("Queued")
-		or p:GetAttribute("Playing")
-		or p:GetAttribute("Supply")
-		or p:GetAttribute("Buying")
-	then
+local random = Random.new()
+local last: { [Player]: number } = {}
+players.PlayerRemoving:Connect(function(p)
+	last[p] = nil
+end)
+remote.OnServerEvent:Connect(function(p, kind)
+	if kind ~= "Daily" and kind ~= "Spin" and kind ~= "Chest" and kind ~= "Supply" then
 		return
 	end
 	local data = memory[p.UserId]
-	if not data or data.coins < 20 then
+	if
+		not data
+		or not p:GetAttribute("Ready")
+		or p:GetAttribute("Queued")
+		or p:GetAttribute("Playing")
+		or p:GetAttribute("Buying")
+		or os.clock() < (last[p] or 0)
+	then
+		return
+	end
+	last[p] = os.clock() + 0.6
+	local day = math.floor(os.time() / 86400)
+	local index = random:NextInteger(1, #P.wheel)
+	local id = game:GetService("HttpService"):GenerateGUID(false)
+	if kind == "Supply" and p:GetAttribute("Supply") then
+		return
+	end
+	local function apply(old: P.Data?): P.Data
+		local current = old or P.new()
+		if kind == "Supply" then
+			return P.buy(current, id)
+		end
+		return P.claim(current, kind, day, index)
+	end
+	if apply(data) == data then
 		return
 	end
 	p:SetAttribute("Buying", true)
-	local id = game:GetService("HttpService"):GenerateGUID(false)
 	local db = store
-	local updated = P.buy(data, id)
+	local before = data
+	local updated = apply(data)
 	if db then
 		local ok, saved = retry(function()
 			return db:UpdateAsync(tostring(p.UserId), function(old)
-				return P.buy(old or P.new(), id)
+				before = old or P.new()
+				return apply(before)
 			end)
 		end)
 		if not ok then
 			p:SetAttribute("Buying", false)
+			remote:FireClient(p, "Reward", kind, "Error al guardar. Inténtalo otra vez.", 0)
 			return
 		end
 		updated = saved
 	end
 	show(p, updated)
-	p:SetAttribute("Supply", table.find(updated.recent, id) ~= nil)
 	p:SetAttribute("Buying", false)
+	if kind == "Supply" then
+		p:SetAttribute("Supply", table.find(updated.recent, id) ~= nil)
+		return
+	end
+	local gain = updated.coins - before.coins
+	local text = if gain > 0
+		then "+" .. gain .. " monedas" .. (if kind == "Chest" then "  ·  +25 XP" else "")
+		else "Ya reclamado"
+	remote:FireClient(p, "Reward", kind, text, if gain > 0 and kind == "Spin" then index else 0)
 end)
 return G

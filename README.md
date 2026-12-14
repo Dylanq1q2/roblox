@@ -8,6 +8,12 @@ Con Roblox Studio instalado, clona este repositorio o extrae el ZIP completo. Ha
 
 Para actualizar el código usa Fetch origin y Pull origin en GitHub Desktop y vuelve a ejecutar el lanzador. Los cambios manuales guardados en una copia de Studio siguen en esa copia.
 
+## Actualizar una copia abierta en Studio
+
+Detén la prueba y guarda aparte cualquier cambio manual. Con GitHub Desktop usa Fetch origin y Pull origin. Si descargaste un ZIP, vuelve a descargar y extraer la rama main en una carpeta nueva. Ejecuta INICIAR_JUEGO.bat desde la carpeta actualizada. El lugar anterior no se sincroniza automáticamente.
+
+Antes de embarcar abre Racha, Ruleta o Cofre en el lateral. Cada premio se puede reclamar una vez por día UTC y por perfil. En modo local los perfiles se reinician al parar Studio. Tienda usa monedas del juego y Robux solo muestra una vista previa.
+
 ## Jugar sin publicar
 
 Abre **survival.rbxlx** en Roblox Studio y pulsa Play. El puerto está integrado en ese lugar. El archivo lobby.rbxlx conserva la plataforma inicial independiente. No hacen falta dos lugares, identificadores ni claves.
