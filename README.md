@@ -20,7 +20,7 @@ Abre **survival.rbxlx** en Roblox Studio y pulsa Play. El puerto está integrado
 
 1. Elige clase y luciérnaga en el puerto. Acércate al mostrador verde y usa **Embarcar**. Hay diez segundos para que entren tus compañeros.
 2. Recoge cocos para la sed y mangos para el hambre. Pulsa Shift, L3 o Correr para alternar la carrera. La primera fila de la mochila permite usar consumibles con las teclas 1–5.
-3. Abre **Mochila** con B, Y del mando o el botón. Selecciona un objeto y luego una casilla libre para moverlo. Elige Usar para consumirlo. Descartar lo elimina.
+3. Abre **Mochila** con B, Y del mando o el botón. Selecciona un objeto y luego una casilla libre para moverlo. Elige Usar para consumirlo. Soltar 1 elimina una unidad. Dividir separa media pila en un hueco libre. Ordenar agrupa hasta diez unidades y cambia también los accesos rápidos.
 4. Usa las flechas de la mochila para elegir receta. Pulsa su nombre para fabricar o confirmar la pieza frente al personaje. Gira antes de confirmar. Cierra la mochila para cancelar. Busca terreno despejado fuera del centro.
 5. Talar sube la hostilidad. Replanta con fibra para reducirla. Al superar el 80 % o durante la quinta noche aparece el Guardián. Mira a la criatura de cerca y usa clic izquierdo, F, R2 o el botón Puños. El núcleo se comparte automáticamente.
 6. Construye la baliza con el núcleo y sobrevive hasta el amanecer. Si llegas al amanecer sin baliza, todavía puedes derrotar al Guardián y construirla. El equipo pierde si agota todas las vidas.

@@ -7,7 +7,9 @@ game:GetService("Players").PlayerRemoving:Connect(function(p)
 end)
 local function sync(p: Player)
 	for i = 1, 20 do
-		p:SetAttribute("Slot" .. i, bags[p][i])
+		local stack = bags[p][i]
+		p:SetAttribute("Slot" .. i, if stack then stack.name else nil)
+		p:SetAttribute("Count" .. i, if stack then stack.count else nil)
 	end
 end
 function I.reset(p: Player)
@@ -29,14 +31,22 @@ function I.use(p: Player, h: Humanoid, slot: any, target: any)
 	if not bag or not valid(slot) then
 		return
 	end
-	local item = bag[slot]
-	if not item then
+	if target == "Sort" then
+		B.sort(bag)
+		sync(p)
 		return
 	end
-	if valid(target) then
-		bag[slot], bag[target] = bag[target], item
+	local stack = bag[slot]
+	if not stack then
+		return
+	end
+	local item = stack.name
+	if target == "Split" then
+		B.split(bag, slot)
+	elseif valid(target) then
+		bag[slot], bag[target] = bag[target], stack
 	elseif target == "Soltar" then
-		bag[slot] = nil
+		B.take(bag, slot)
 	elseif target == nil and B.food[item] then
 		local bonus = B.food[item]
 		p:SetAttribute("Hambre", math.min(100, p:GetAttribute("Hambre") + bonus[1]))
@@ -44,7 +54,7 @@ function I.use(p: Player, h: Humanoid, slot: any, target: any)
 		if item == "Vendaje" then
 			h.Health = math.min(100, h.Health + 35)
 		end
-		bag[slot] = nil
+		B.take(bag, slot)
 	end
 	sync(p)
 end

@@ -11,10 +11,10 @@ Orden de trabajo de Dylan sobre los criterios de docs/Alpha.md y las fases de do
 - Código previo de puños, animación local y aviso de impacto. Código y prueba de combo, esquiva y bloqueo. Código de daño, barras, obstrucción de ataques y una baya al vencer una criatura común si cabe. Pendientes efectos, sonidos, estados adicionales, equipamiento, armaduras, herramientas, navegación y reanimación cooperativa.
 
 ## 3 · Inventario y fabricación
-- Código previo de 20 espacios, cinco accesos por teclado, consumo, descarte, movimiento y recetas. Pendientes iconos, pilas, cantidades, rarezas, detalles, arrastre, equipamiento, ampliación, separación, orden, categorías, desbloqueos, estaciones, almacenamiento compartido y cocina.
+- Código previo de 20 espacios, cinco accesos por teclado, consumo, descarte, movimiento y recetas. Código y pruebas de pilas de diez, cantidades, separación, orden y costes. Pendientes iconos, rarezas, detalles, arrastre, equipamiento, ampliación, categorías, desbloqueos, estaciones, almacenamiento compartido y cocina.
 
 ## 4 · Construcción
-- Código previo de rotación, cuadrícula, cimientos, paredes, puerta, ventana, escalera, tejado, fogata, cofre y colector. Pendientes previsualización verde y roja, encaje modular, agua y almacenamiento ampliados, reparación, demolición, piedra y cooperación.
+- Código previo de rotación, cuadrícula, cimientos, paredes, puerta, ventana, escalera, tejado, fogata, cofre y colector. Pendientes previsualización verde y roja, encaje modular, camas, cultivos, agua y almacenamiento ampliados, reparación, demolición, piedra y cooperación.
 
 ## 5 · Puerto
 - Código previo de lateral, tienda, clases, mascota, grupo, racha, ruleta y cofre. Pendientes inventario permanente, misiones diarias y semanales, tiempo de juego, animación de cofre, niveles, logros, títulos, ajustes, dificultad, resultados detallados y tutorial.

@@ -60,7 +60,7 @@ game:GetService("ContextActionService"):BindAction("Sprint", function(_, state)
 	end
 	return Enum.ContextActionResult.Sink
 end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
-local menu = panel(ui, 0, 0, 368, 288)
+local menu = panel(ui, 0, 0, 368, 296)
 menu.AnchorPoint = Vector2.new(1, 0)
 menu.Position = UDim2.new(1, -8, 0, 48)
 menu.Visible = false
@@ -84,10 +84,10 @@ for i = 1, 20 do
 	b.Size = UDim2.fromOffset(68, 40)
 	slots[i] = b
 end
-button(menu, "Usar", 8, 184, 100, function()
+button(menu, "Usar", 8, 184, 54, function()
 	action:FireServer("Slot", selected)
 end)
-button(menu, "Descartar", 114, 184, 106, function()
+button(menu, "Soltar 1", 66, 184, 68, function()
 	action:FireServer("Slot", selected, "Soltar")
 end)
 local notice = button(menu, "", 8, 248, 352, function() end)
@@ -120,7 +120,13 @@ end)
 button(menu, "›", 316, 216, 44, function()
 	change(1)
 end)
-button(menu, "Girar", 228, 184, 132, function()
+button(menu, "Dividir", 138, 184, 64, function()
+	action:FireServer("Slot", selected, "Split")
+end)
+button(menu, "Ordenar", 206, 184, 78, function()
+	action:FireServer("Slot", selected, "Sort")
+end)
+button(menu, "Girar", 288, 184, 72, function()
 	rotation = (rotation + 1) % 4
 end)
 local recipe = button(menu, "", 46, 216, 268, function()
@@ -136,7 +142,12 @@ local function preview()
 	end
 	local cost = {}
 	for k, n in plans.cost[plan] do
-		table.insert(cost, n .. " " .. k)
+		local have = 0
+		for i = 1, 20 do
+			if player:GetAttribute("Slot" .. i) == k then have += player:GetAttribute("Count" .. i) or 1 end
+		end
+		if plan == 17 and workspace:GetAttribute("Core") then have = 1 end
+		table.insert(cost, k .. " " .. have .. "/" .. n)
 	end
 	recipe.Text = plans.names[plan] .. " · " .. table.concat(cost, " + ")
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -463,7 +474,9 @@ while task.wait(0.2) do
 	)
 	preview()
 	for i, b in slots do
-		b.Text = player:GetAttribute("Slot" .. i) or tostring(i)
+		local item = player:GetAttribute("Slot" .. i)
+		local count = player:GetAttribute("Count" .. i) or 1
+		b.Text = if item then item .. (if count > 1 then " ×" .. count else "") else tostring(i)
 		b.BackgroundColor3 = Color3.fromHex(if selected == i then "287D74" else "17414A")
 	end
 	notice.Text = player:GetAttribute("Aviso") or "Elige un objeto y un espacio libre para moverlo"
