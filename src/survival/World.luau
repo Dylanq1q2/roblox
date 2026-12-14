@@ -129,6 +129,9 @@ local function resource(tile: Part, base: CFrame, item: string)
 		if player:GetAttribute("GearTool")=="Cesta" and Inventory.trade(player,{},item) then Inventory.tool(player,"Cesta") end
 		tile:SetAttribute("Harvested",true)
 		player:SetAttribute("Gathered",true)
+		local count = (workspace:GetAttribute("Harvests") or 0)+1
+		workspace:SetAttribute("Harvests",count)
+		if count>=12 and count%4==0 then workspace:SetAttribute("Hostility",math.min(100,workspace:GetAttribute("Hostility")+4)) end
 		if item~="Madera" and item~="Coco" and item~="Mango" then
 			task.delay(155,function()
 				if tile.Parent and tile:GetAttribute("Harvested") and not tile:FindFirstChildOfClass("Part") then
@@ -147,7 +150,7 @@ local function resource(tile: Part, base: CFrame, item: string)
 			plant.Triggered:Connect(function(user)
 				local h = user.Character and user.Character:FindFirstChildOfClass("Humanoid")
 				if
-					not plant.Parent
+					not plant.Parent or not user:GetAttribute("Playing")
 					or not h
 					or h.Health <= 0
 					or not h.RootPart

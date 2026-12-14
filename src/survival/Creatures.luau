@@ -1,4 +1,5 @@
 --!strict
+local Events = require(game:GetService("ReplicatedStorage").Shared.Events)
 local E = require(game:GetService("ReplicatedStorage").Shared.Encounter)
 local Landscape = require(script.Parent.Landscape)
 local move = require(script.Parent.Navigation)
@@ -190,6 +191,10 @@ function C.tick(n: number, dark: boolean, second: number)
 			{"Espíritu",-44,62},{"Murciélago",-173,0},{"Bestia",175,152},
 			{"Entidad",-32,-149},{"Observador",157,-82},{"Centinela",-106,140},
 		}
+		local stage = Events.stage(workspace:GetAttribute("Hostility"))
+		if stage>=2 then table.insert(sites,{"Espíritu",36,42}) end
+		if stage>=3 then table.insert(sites,{"Observador",-46,-34}) end
+		if stage>=4 then table.insert(sites,{"Bestia",74,-20}) end
 		for _,site in sites do
 			local floor = Landscape.floor(site[2],site[3],if site[1]=="Murciélago" then 20 else nil)
 			if floor and floor.Y>0 then spawnMob(site[1],floor) end
@@ -204,7 +209,7 @@ function C.tick(n: number, dark: boolean, second: number)
 		local kind = E.kinds[mob.Name]
 		local target: Player? = nil
 		local destination = mob:GetAttribute("Home")
-		local distance = kind.sense
+		local distance = kind.sense*(1+0.14*Events.stage(workspace:GetAttribute("Hostility")))
 		for _,p in players:GetPlayers() do
 			local body = S.body(p)
 			if body and body.RootPart then

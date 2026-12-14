@@ -58,6 +58,14 @@ end)
 player:GetAttributeChangedSignal("Playing"):Connect(update)
 for _,key in {"Biome"} do player:GetAttributeChangedSignal(key):Connect(update) end
 for _,key in {"Weather","Hostility"} do workspace:GetAttributeChangedSignal(key):Connect(update) end
+local function canopy()
+	local stage = Events.stage(if player:GetAttribute("Playing") then workspace:GetAttribute("Hostility") or 0 else 0)
+	workspace.Terrain:SetMaterialColor(Enum.Material.LeafyGrass,Color3.fromHex("773F91"))
+	workspace.Terrain:SetMaterialColor(Enum.Material.Grass,Color3.fromHex("66994E"):Lerp(Color3.fromHex("735187"),stage/4))
+end
+workspace:GetAttributeChangedSignal("Hostility"):Connect(canopy)
+player:GetAttributeChangedSignal("Playing"):Connect(canopy)
+canopy()
 local previous = 0
 player:GetAttributeChangedSignal("Cordura"):Connect(function()
 	local band = math.floor((player:GetAttribute("Cordura") or 100)/5)
