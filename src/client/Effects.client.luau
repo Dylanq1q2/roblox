@@ -26,6 +26,8 @@ if event and event:IsA("RemoteEvent") then
 	end)
 end
 local function update()
+	rays.Enabled = Style.quality>1
+	lighting.GlobalShadows = Style.quality>1
 	local active = player:GetAttribute("Playing")
 	local stress = if active and not Style.reduced then math.clamp((40 - (player:GetAttribute("Cordura") or 100)) / 40, 0, 1) else 0
 	local night = active and workspace:GetAttribute("Phase") == "Noche"

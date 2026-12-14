@@ -308,6 +308,7 @@ local function updateRole(playing: boolean)
 	local island = workspace:FindFirstChild("Isla")
 	if playing and char and island and now < (player:GetAttribute("Reveal") or 0) then
 		for _, tile in island:GetChildren() do
+			if #markers>=Style.quality*6 then break end
 			if tile:IsA("BasePart") and (tile.Position - char:GetPivot().Position).Magnitude < 44 then
 				local resource = tile:FindFirstChildOfClass("Part")
 				if resource then
@@ -688,6 +689,11 @@ while task.wait(0.2) do
 		math.floor(left / 60),
 		left % 60, workspace:GetAttribute("Weather") or ""
 	)
+	if not playing then
+		ghost.Parent=nil
+		if workspace.CurrentCamera then workspace.CurrentCamera.FieldOfView=70 end
+		continue
+	end
 	for i, b in slots do
 		local item = player:GetAttribute("Slot" .. i)
 		local count = player:GetAttribute("Count" .. i) or 1

@@ -73,3 +73,7 @@ Cada zona nueva da 10 XP una vez en el perfil y rescatar da 15 XP por partida, i
 ## 19 · Mezcla local y motivos de sonido por estado
 
 Audio agrupa interfaz, música y efectos. Ajustes alterna cada nivel en pasos de 25 %. Los motivos son provisionales y usan el timbre integrado. Ver docs/Recursos.md para las grabaciones pendientes. Sin validación auditiva.
+
+## 20 · Detalle local y límites de coste
+
+Tres niveles ajustan sombras, rayos, lluvia, luciérnagas, hasta 6/12/18 resaltados y 0/18/50 posibles matas sin colisión. Se reutilizan las piezas locales y dos emisores, con nuevas sondas solo al cambiar de celda de 16 studs o nivel. El HUD evita recalcular mochila y estadísticas en puerto. Generación cooperativa por regiones y navegación con presupuesto. Se difiere StreamingEnabled hasta verificar embarque, reanimación y baliza con clientes alejados. Medir en Studio y hardware móvil antes de fijar presupuesto.

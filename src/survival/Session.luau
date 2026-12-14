@@ -122,6 +122,7 @@ function S.tick(dark: boolean)
 			if part.Name=="Fogata" and diff.Magnitude<13 then fire = true end
 			if part.Name=="Tejado" and diff.Y>0 and diff.Y<12 and math.max(math.abs(diff.X),math.abs(diff.Z))<4 then roof = true end
 		end
+		p:SetAttribute("Sheltered",roof)
 		local temp,wet = V.exposure(p:GetAttribute("Temperature"),p:GetAttribute("Moisture"),zone.heat,
 			Events.wet(weather) or h:GetState()==Enum.HumanoidStateType.Swimming,dark,fire,roof)
 		local state = V.warning(f,w,e,temp)
