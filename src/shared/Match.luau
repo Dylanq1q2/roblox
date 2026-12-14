@@ -20,6 +20,19 @@ function M.canJoin(n: number, waiting: boolean): boolean
 	return waiting and n < 4
 end
 export type Command = "Solo" | "Join" | "Leave" | "Start"
+M.difficulty = {"Fácil","Normal","Difícil"}
+M.lives = {5,3,2}
+M.damage = {0.6,1,1.4}
+M.modes = {"Expedición","Vigilia"}
+export type Booking = {dock: number, capacity: number, difficulty: number, mode: number, code: string}
+local function within(n: any, low: number,high: number): boolean
+	return type(n)=="number" and n%1==0 and n>=low and n<=high
+end
+function M.valid(value: any): boolean
+	return type(value)=="table" and within(value.dock,1,3) and within(value.capacity,2,4)
+		and within(value.difficulty,1,3) and within(value.mode,1,2) and type(value.code)=="string"
+		and (value.code=="" or (#value.code==6 and string.match(value.code,"^%d+$")~=nil))
+end
 function M.allowed(command: string, count: number, index: number?): boolean
 	if command == "Solo" then return index == nil end
 	if command == "Join" then return not index and M.canJoin(count, true) end

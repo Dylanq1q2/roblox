@@ -42,7 +42,7 @@ while true do
 			pet = player:GetAttribute("Pet") == true,
 		}
 	end
-	options:SetTeleportData({ crew = ids, choices = choices })
+	options:SetTeleportData({ crew = ids, choices = choices, difficulty=workspace:GetAttribute("Difficulty"), mode=workspace:GetAttribute("Mode") })
 	local ok = pcall(function()
 		teleport:TeleportAsync(destination, group, options)
 	end)

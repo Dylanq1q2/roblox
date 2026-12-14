@@ -1,5 +1,6 @@
 --!strict
 local Events = require(game:GetService("ReplicatedStorage").Shared.Events)
+local Match = require(game:GetService("ReplicatedStorage").Shared.Match)
 local E = require(game:GetService("ReplicatedStorage").Shared.Encounter)
 local Landscape = require(script.Parent.Landscape)
 local move = require(script.Parent.Navigation)
@@ -233,7 +234,7 @@ function C.tick(n: number, dark: boolean, second: number)
 		elseif mob:GetAttribute("State")=="Warning" then
 			mob:SetAttribute("State","Recover")
 			local now = workspace:GetServerTimeNow()
-			local damage = Combat.damage(kind.attack*(if enraged then 1.4 else 1)
+			local damage = Combat.damage(kind.attack*Match.damage[workspace:GetAttribute("Difficulty") or 2]*(if enraged then 1.4 else 1)
 				*(if workspace:GetAttribute("Weather")=="Luna roja" then 1.5 else 1),now,guards[target])
 			local h = S.body(target)
 			if kind.effect~="Salud" then

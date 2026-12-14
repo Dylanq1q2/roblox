@@ -26,6 +26,10 @@ function Travel.arrive(): { Player }
 			player:Kick("Entra desde el embarcadero del puerto")
 			return
 		end
+		if not expected then
+			workspace:SetAttribute("Difficulty",if payload.difficulty==1 or payload.difficulty==3 then payload.difficulty else 2)
+			workspace:SetAttribute("Mode",if payload.mode==2 then 2 else 1)
+		end
 		local choices = payload.choices
 		local choice = if type(choices) == "table" then choices[tostring(player.UserId)] else nil
 		if type(choice) == "table" and table.find(roles.names, choice.role) then

@@ -1,5 +1,12 @@
 --!strict
 local M = require("../src/shared/Match")
+local options = {dock=3,capacity=2,difficulty=1,mode=2,code="123456"}
+assert(M.valid(options) and not M.valid({}))
+options.code="abcd"
+assert(not M.valid(options))
+options.code=""
+options.dock=0/0
+assert(not M.valid(options))
 assert(M.canRescue(10,false,true,true))
 assert(not M.canRescue(11,false,true,true) and not M.canRescue(1,true,true,true))
 assert(not M.canRescue(1,false,true,false) and not M.canRescue(1,false,false,true))

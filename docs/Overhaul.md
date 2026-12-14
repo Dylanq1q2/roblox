@@ -57,3 +57,7 @@ Con menos de 35 de cordura la cámara puede encontrar una silueta periférica de
 ## 15 · Indicadores de equipo, señales y reanimación en el lugar de caída
 
 La última muerte deja un marcador si quedan aliados vivos. Un compañero a diez studs puede gastar un vendaje para devolver al jugador sin vidas de reserva. No se repone el inventario. Señalar con G, cruceta arriba o botón marca la posición cinco segundos. Verificar las carreras de muerte y reaparición de Roblox y dos intentos simultáneos de rescate.
+
+## 16 · Tres muelles con grupos, privacidad y reglas seleccionables
+
+Las tres colas comparten puerto y garantizan pertenencia única. En cooperativo, el líder elige máximo de dos a cuatro y puede introducir un código de seis cifras sin publicarlo. Vigilia inicia en 61 de hostilidad. Fácil, Normal y Difícil cambian vidas y daño. La salida individual ignora el aforo. El lobby social requiere configurar externamente la capacidad del lugar. El servidor local conserva una ronda a la vez. Comprobar reservas y fallos en una experiencia de prueba. Músicos, fauna y parte de la ambientación pendientes.

@@ -28,6 +28,7 @@ while true do
 	lighting.ClockTime = 12
 	lighting.FogEnd = 900
 	local group = if Travel.enabled then Travel.arrive() else Port.waitGroup()
+	if workspace:GetAttribute("Mode")==2 then workspace:SetAttribute("Hostility",61) end
 	task.wait(0.5)
 	local applyWeather = generateWorld()
 	local cleanups = {}

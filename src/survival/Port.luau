@@ -12,7 +12,7 @@ function P.deploy(p: Player)
 	p:SetAttribute("Loading", false)
 	p:SetAttribute("Result", nil)
 	p:SetAttribute("LastNights", nil)
-	p:SetAttribute("Lives", 3)
+	p:SetAttribute("Lives",Match.lives[workspace:GetAttribute("Difficulty") or 2])
 	p:SetAttribute("Aviso", "Sobrevive y activa la baliza")
 	Session.start(p)
 	local active = true
