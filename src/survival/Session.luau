@@ -24,6 +24,7 @@ function S.start(p: Player)
 		Inventory.trade(p, {}, "Vendaje")
 		p:SetAttribute("Supply", false)
 	end
+	p:SetAttribute("CraftEnd",nil)
 	p:SetAttribute("Cooldown", 0)
 	p:SetAttribute("Reveal", 0)
 	for _, k in { "Hambre", "Agua", "Energia", "Cordura" } do
@@ -44,7 +45,7 @@ function S.body(p: Player): Humanoid?
 	return if h and h.Health > 0 and h.RootPart then h else nil
 end
 
-remote.OnServerEvent:Connect(function(p, action, arg, target, rotation)
+remote.OnServerEvent:Connect(function(p, action, arg, target, rotation, quantity)
 	if action ~= "Plan" and action ~= "Slot" and action ~= "Correr" then return end
 	local h = S.body(p)
 	if not h or not p:GetAttribute("Agua") then
@@ -55,7 +56,7 @@ remote.OnServerEvent:Connect(function(p, action, arg, target, rotation)
 	end
 	last[p] = os.clock()
 	if h and h.RootPart and action == "Plan" then
-		build(p, h.RootPart, arg, target, rotation)
+		build(p, h.RootPart, arg, target, rotation, quantity)
 	end
 	if h and action == "Slot" then
 		Inventory.use(p, h, arg, target)

@@ -1,6 +1,7 @@
 --!strict
 local P = require(game:GetService("ReplicatedStorage").Shared.Plans)
 local I = require(script.Parent.Inventory)
+local Craft = require(script.Parent.Craft)
 local occupied: { [string]: boolean } = {}
 workspace:GetAttributeChangedSignal("Round"):Connect(function()
 	table.clear(occupied)
@@ -22,16 +23,16 @@ local function interact(part: Part, name: string, fn: (Player) -> ())
 		end
 	end)
 end
-return function(p: Player, root: BasePart, i: any, pos: any, r: any)
+return function(p: Player, root: BasePart, i: any, pos: any, r: any, quantity: any)
 	if not P.valid(i) then
 		return
 	end
 	local name = P.names[i]
-	if i <= 7 then
-		local ok = I.trade(p, P.cost[i], name)
-		p:SetAttribute("Aviso", if ok then "+ " .. name else "Faltan materiales")
+	if not P.build(i) then
+		Craft.begin(p,root,i,quantity or 1)
 		return
 	end
+	if not Craft.nearby(p,root,i) then return end
 	if
 		typeof(pos) ~= "Vector3"
 		or not (pos.Magnitude < 500)
@@ -76,6 +77,15 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any)
 	part.Material = Enum.Material.WoodPlanks
 	part.Color = Color3.fromRGB(151, 97, 54)
 	part.Parent = workspace.Isla.Structures
+	if i>=18 and i<=26 then
+		part.Material = if i>=20 then Enum.Material.Metal else Enum.Material.WoodPlanks
+		part.Color = Color3.fromHex(if i>=24 then "245062" elseif i>=20 then "7E6351" else "926138")
+		local label = Instance.new("BillboardGui",part)
+		label.Size,label.StudsOffset,label.MaxDistance = UDim2.fromOffset(168,25),Vector3.yAxis*4,24
+		local text = Instance.new("TextLabel",label)
+		text.Size,text.Text = UDim2.fromScale(1,1),"Nv. "..P.level[i].." · "..name
+		text.TextColor3,text.BackgroundColor3,text.Font = Color3.fromHex("53E4CA"),Color3.fromHex("102031"),Enum.Font.GothamBold
+	end
 	if i ~= 17 then
 		local remove = Instance.new("ProximityPrompt")
 		remove.ActionText = "Desmontar"

@@ -8,6 +8,7 @@ local input = game:GetService("UserInputService")
 type Button = (Instance,string,number,number,number,()->())->TextButton
 return function(menu: Frame, slots: {TextButton}, action: RemoteEvent, button: Button, selected: ()->number, pick: (number)->())
 	local gear = Instance.new("Frame",menu)
+	gear.Name = "Equipment"
 	gear.Size = UDim2.fromScale(1,1)
 	gear.ZIndex = 6
 	gear.Active = true
@@ -61,6 +62,7 @@ return function(menu: Frame, slots: {TextButton}, action: RemoteEvent, button: B
 	local filter = control(152,254,111,function() category=category%#categories+1 end)
 	control(267,254,93,function() gear.Visible=false end).Text="Ver bolsa"
 	local toggle = button(menu,"Equipo",0,-42,82,function()
+		menu.Workshop.Visible=false
 		gear.Visible = not gear.Visible
 		if gear.Visible then refresh() else world:ClearAllChildren() end
 	end)

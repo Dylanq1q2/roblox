@@ -29,3 +29,7 @@ Catálogo de 72 entradas con ID, origen, categoría, icono, uso y pila. Se prueb
 ## 8 · Equipar prendas, ampliar mochila y transferir pilas
 
 Equipo abre un retrato del avatar, comparación de protección, siete ranuras, búsqueda y categorías. Usar equipa y pulsar la ranura devuelve la pieza. La mochila añade cinco espacios, el servidor impide retirarla con carga extra. Herramientas conservan desgaste, el suplemento de cesta gasta un uso al conseguirlo. Dar transfiere una unidad al compañero vivo más cercano a menos de diez studs. El retrato no representa aún las prendas fabricadas. Validar arrastre, filtros y mando en Studio.
+
+## 9 · Conectar 43 recetas, diez estaciones y seis niveles
+
+Recetas y Construir abren listas desplazables. Las flechas se conservan. Se fabrican lotes de una a cinco unidades en serie, comprobando personaje, estación a 16 studs, coste y capacidad al terminar cada unidad. Cada tecnología exige la anterior por materiales o estación. El grafo se comprueba desde las fuentes de los objetos. El nodo eléctrico da acceso a circuitos y baterías, no existe red automática de producción. Validar ritmo de recetas y estaciones en partida.

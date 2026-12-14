@@ -143,7 +143,11 @@ game:GetService("UserInputService").InputBegan:Connect(function(input, used)
 	end
 end)
 local plans = require(storage.Shared.Plans)
-local plan, rotation = 1, 0
+local plan, rotation, quantity = 1, 0, 1
+local workshop = require(script.Parent.Workshop)(menu,button,function(i: number)
+	hintsUntil = 0
+	plan,quantity=i,1
+end)
 local ghost = Instance.new("Part")
 ghost.Anchored = true
 ghost.CanCollide = false
@@ -152,6 +156,7 @@ ghost.Transparency = 0.5
 ghost.Color = Color3.fromHex("53E4CA")
 local function change(step: number)
 	hintsUntil = 0
+	quantity=1
 	plan = (plan - 1 + step) % #plans.names + 1
 end
 button(menu, "‹", 8, 216, 36, function()
@@ -166,18 +171,23 @@ end)
 button(menu, "Ordenar", 206, 184, 78, function()
 	action:FireServer("Slot", selected, "Sort")
 end)
-button(menu, "Girar", 288, 184, 72, function()
-	rotation = (rotation + 1) % 4
+local amount = button(menu, "Girar", 288, 184, 72, function()
+	if plans.build(plan) then rotation = (rotation + 1) % 4 else quantity=quantity%5+1 end
 end)
 local recipe = button(menu, "", 46, 216, 268, function()
-	action:FireServer("Plan", plan, ghost.Position, rotation)
+	if plans.build(plan) and not ghost.Parent then return end
+	action:FireServer("Plan", plan, ghost.Position, rotation,quantity)
 end)
-recipe.TextSize = 12
+recipe.TextSize = 11
+recipe.TextWrapped = true
 local surface = RaycastParams.new()
 surface.FilterType = Enum.RaycastFilterType.Include
 local function preview()
-	if menu.Visible and loadout() then ghost.Parent=nil return end
-	if not menu.Visible or plan <= 7 then
+	if menu.Visible then
+		local equipped = loadout()
+		if workshop(notice) or equipped then ghost.Parent=nil return end
+	end
+	if not menu.Visible or not plans.build(plan) then
 		ghost.Parent = nil
 	end
 	if not menu.Visible then
@@ -187,6 +197,7 @@ local function preview()
 	local enough = true
 	for k, n in plans.cost[plan] do
 		local have = 0
+		n *= quantity
 		for i = 1, 25 do
 			if player:GetAttribute("Slot" .. i) == k then have += player:GetAttribute("Count" .. i) or 1 end
 		end
@@ -194,9 +205,13 @@ local function preview()
 		if have < n then enough = false end
 		table.insert(cost, k .. " " .. have .. "/" .. n)
 	end
-	recipe.Text = plans.names[plan] .. " · " .. table.concat(cost, " + ")
+	amount.Text = if plans.build(plan) then "Girar" else "×"..quantity
+	local item = items[plans.names[plan]]
+	local label = if item then item.icon.." "..item.name else "⌂ "..plans.names[plan]
+	local station = plans.station[plan] or "A mano"
+	recipe.Text = label.." · "..station.." · "..string.format("%.1f s",plans.duration(plan)*quantity).."\n"..table.concat(cost," + ")
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if plan > 7 and root and root:IsA("BasePart") then
+	if plans.build(plan) and root and root:IsA("BasePart") then
 		local pos = root.Position + root.CFrame.LookVector * 11
 		local d = plans.shape[plan - 7]
 		ghost.Size = Vector3.new(d[1], d[2], d[3])
