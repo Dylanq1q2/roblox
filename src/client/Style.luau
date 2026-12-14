@@ -1,7 +1,8 @@
 --!strict
 local Tween = game:GetService("TweenService")
 local hex = Color3.fromHex
-local Style = { reduced = false }
+local Audio = require(script.Parent.Audio)
+local Style = { reduced = false, quality = 2 }
 
 function Style.edge(item: GuiObject, color: string, thickness: number)
 	local line = Instance.new("UIStroke")
@@ -40,6 +41,7 @@ function Style.button(item: TextButton, color: string, rim: string)
 	item.MouseLeave:Connect(function() focus(false) end)
 	local scale = Instance.new("UIScale", item)
 	item.Activated:Connect(function()
+		Audio.play("Select",1.3)
 		if Style.reduced then return end
 		scale.Scale = 0.96
 		Tween:Create(scale, TweenInfo.new(0.19, Enum.EasingStyle.Back), { Scale = 1 }):Play()

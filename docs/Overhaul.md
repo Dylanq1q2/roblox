@@ -69,3 +69,7 @@ En Play individual con FastTest, semilla 42, se comprobó el embarque mediante e
 ## 18 · Registrar exploración, maestrías, rescates y misión semanal
 
 Cada zona nueva da 10 XP una vez en el perfil y rescatar da 15 XP por partida, incluso en derrota. Cada cinco noches con una clase descuentan un segundo de recarga hasta cinco. Diez noches en una semana UTC desde lunes dan 60 monedas. El título responde a victoria, rescate o completar las zonas. Se mantiene la sesión local y el almacén experimental v1 mediante campos opcionales validados. Faltan prestigio, nuevas clases y mascotas, enciclopedia y pase.
+
+## 19 · Mezcla local y motivos de sonido por estado
+
+Audio agrupa interfaz, música y efectos. Ajustes alterna cada nivel en pasos de 25 %. Los motivos son provisionales y usan el timbre integrado. Ver docs/Recursos.md para las grabaciones pendientes. Sin validación auditiva.

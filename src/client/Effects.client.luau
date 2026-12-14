@@ -16,9 +16,15 @@ lighting.GlobalShadows = true
 lighting.ShadowSoftness = 0.47
 local Style = require(script.Parent.Style)
 local effect = Instance.new("ColorCorrectionEffect", lighting)
-local cue = Instance.new("Sound", game:GetService("SoundService"))
-cue.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-cue.Volume = 0.25
+local Audio = require(script.Parent.Audio)
+local event = game:GetService("ReplicatedStorage"):WaitForChild("Action",15)
+if event and event:IsA("RemoteEvent") then
+	event.OnClientEvent:Connect(function(kind,_,value)
+		if kind=="Reward" and type(value)=="string" and string.sub(value,1,1)=="+" then Audio.play("Reward",1.85) end
+		if kind=="Hit" then Audio.play("Impact",if value==0 then 0.7 else 1.1) end
+		if kind=="Pickup" then Audio.play("Gather",1.23) end
+	end)
+end
 local function update()
 	local active = player:GetAttribute("Playing")
 	local stress = if active and not Style.reduced then math.clamp((40 - (player:GetAttribute("Cordura") or 100)) / 40, 0, 1) else 0
@@ -52,8 +58,7 @@ end
 workspace:GetAttributeChangedSignal("Phase"):Connect(function()
 	update()
 	if player:GetAttribute("Playing") then
-		cue.PlaybackSpeed = if workspace:GetAttribute("Phase") == "Noche" then 0.55 else 1.25
-		cue:Play()
+		Audio.play("Select",if workspace:GetAttribute("Phase")=="Noche" then 0.55 else 1.25)
 	end
 end)
 player:GetAttributeChangedSignal("Playing"):Connect(update)
@@ -73,9 +78,10 @@ player:GetAttributeChangedSignal("Cordura"):Connect(function()
 	if band~=previous then previous=band update() end
 end)
 player:GetAttributeChangedSignal("Aviso"):Connect(function()
-	if player:GetAttribute("Playing") then
-		cue.PlaybackSpeed = 1.6
-		cue:Play()
-	end
+	local text=player:GetAttribute("Aviso") or ""
+	if string.sub(text,1,10)=="Construido" then Audio.play("Craft",0.77) end
+end)
+player:GetAttributeChangedSignal("Crafted"):Connect(function()
+	if player:GetAttribute("Crafted") then Audio.play("Craft",1.2) end
 end)
 update()

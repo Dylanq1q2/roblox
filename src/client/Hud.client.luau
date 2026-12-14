@@ -426,7 +426,7 @@ local function close()
 end
 button(popup, "×", 296, 10, 42, close)
 local claim = button(popup, "", 12, 216, 326, function()
-	if not busy and tab ~= "Premium" and tab ~= "Guide" and tab ~= "Mission" then
+	if not busy and tab ~= "Premium" and tab ~= "Guide" and tab ~= "Mission" and tab ~= "Settings" then
 		action:FireServer(tab)
 	end
 end)
@@ -497,10 +497,35 @@ mission.Size = UDim2.fromOffset(222, 42)
 mission.TextSize = 13
 mission.TextColor3 = Color3.fromHex("FFE493")
 Style.button(mission, "493B2D", "FFC34C")
-local motion = button(ui, "", 0, 0, 190, function()
-	Style.reduced = not Style.reduced
+local Audio = require(script.Parent.Audio)
+local settings=panel(popup,12,46,326,207)
+settings.ZIndex=4
+settings.Visible=false
+local names={"Música","Efectos","Interfaz"}
+for i,key in {"Music","Effects","Interface","Motion","Quality"} do
+	local option: TextButton
+	local function update(step: boolean)
+		if i<=3 then
+			option.Text=names[i].." · "..Audio.volume(key,step).."%"
+		elseif i==4 then
+			if step then Style.reduced=not Style.reduced end
+			option.Text=if Style.reduced then "Movimiento reducido" else "Movimiento completo"
+		else
+			if step then Style.quality=Style.quality%3+1 end
+			option.Text="Detalle · "..({"Bajo","Medio","Alto"})[Style.quality]
+		end
+	end
+	option=button(settings,"",8,5+(i-1)*40,310,function() update(true) end)
+	option.ZIndex=5
+	update(false)
+end
+titles.Settings="Ajustes"
+descriptions.Settings=""
+local motion=button(ui,"Ajustes",0,0,190,function()
+	tab="Settings"
+	result.Text=""
+	popup.Visible=true
 end)
-motion.TextSize = 12
 local boarding = require(script.Parent.Boarding)(ui, board)
 local function lobby(playing: boolean)
 	local waiting = player:GetAttribute("Queued")
@@ -529,7 +554,7 @@ local function lobby(playing: boolean)
 	mission.Visible, motion.Visible = info.Visible, info.Visible
 	mission.Position = UDim2.fromOffset(positions.mission, positions.missionY)
 	motion.Position = UDim2.fromOffset(positions.controls, positions.motionY)
-	motion.Text = if Style.reduced then "Movimiento reducido" else "Movimiento completo"
+	motion.Text = "Ajustes · sonido y detalle"
 	local nights = player:GetAttribute("LastNights")
 	info.Text = if nights then "Resultados y guía" else "Cómo jugar"
 	rail.Visible = not playing and not waiting and not open
@@ -551,6 +576,7 @@ local function lobby(playing: boolean)
 	score.Visible = false
 	roleButton.Visible = false
 	petButton.Visible = false
+	settings.Visible=tab=="Settings"
 	local rolling = tab == "Spin"
 	wheel.Visible = rolling
 	pointer.Visible = rolling
@@ -570,7 +596,7 @@ local function lobby(playing: boolean)
 	if tab == "Mission" then result.Text = if (player:GetAttribute("MissionDay") or -1) >= day then "✓ Completada" else "En curso" end
 	local used = (player:GetAttribute(tab .. "Day") or -1) >= day
 	claim.Interactable = not busy and not used and not player:GetAttribute("Buying") and not (tab == "Supply" and player:GetAttribute("Supply") == true)
-	claim.Visible = tab ~= "Premium" and tab ~= "Guide" and tab ~= "Mission"
+	claim.Visible = tab ~= "Premium" and tab ~= "Guide" and tab ~= "Mission" and tab ~= "Settings"
 	claim.Text = if busy or player:GetAttribute("Buying")
 		then "Un momento…"
 		elseif tab == "Supply" then (if player:GetAttribute("Supply")
