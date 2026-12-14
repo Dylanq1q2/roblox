@@ -1,5 +1,8 @@
 --!strict
 local M = require("../src/shared/Match")
+assert(M.canRescue(10,false,true,true))
+assert(not M.canRescue(11,false,true,true) and not M.canRescue(1,true,true,true))
+assert(not M.canRescue(1,false,true,false) and not M.canRescue(1,false,false,true))
 assert(M.allowed("Solo", 4, nil) and not M.allowed("Solo", 1, 1))
 assert(M.allowed("Join", 3, nil) and not M.allowed("Join", 4, nil))
 assert(not M.allowed("Join", 1, 1) and M.allowed("Leave", 2, 2))

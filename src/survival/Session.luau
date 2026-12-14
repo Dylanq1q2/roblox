@@ -46,7 +46,7 @@ function S.body(p: Player): Humanoid?
 end
 
 remote.OnServerEvent:Connect(function(p, action, arg, target, rotation, quantity)
-	if action ~= "Plan" and action ~= "Slot" and action ~= "Correr" then return end
+	if action ~= "Ping" and action ~= "Plan" and action ~= "Slot" and action ~= "Correr" then return end
 	local h = S.body(p)
 	if not h or not p:GetAttribute("Agua") then
 		return
@@ -55,6 +55,12 @@ remote.OnServerEvent:Connect(function(p, action, arg, target, rotation, quantity
 		return
 	end
 	last[p] = os.clock()
+	if action=="Ping" and h.RootPart and os.clock()>=(p:GetAttribute("NextPing") or 0) then
+		p:SetAttribute("NextPing",os.clock()+5)
+		for _,ally in Players:GetPlayers() do
+			if ally:GetAttribute("Playing") then remote:FireClient(ally,"Ping",p.DisplayName,h.RootPart.Position) end
+		end
+	end
 	if h and h.RootPart and action == "Plan" then
 		build(p, h.RootPart, arg, target, rotation, quantity)
 	end

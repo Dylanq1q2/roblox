@@ -371,6 +371,10 @@ Style.button(recipe, "16735B", "55E5BD")
 local xpBar = Style.meter(score, "F8DA65")
 local hostilityBar = Style.meter(status, "FF846A")
 local feedback = require(script.Parent.Feedback)(ui, action)
+local ping = button(ui,"Señalar · G",0,0,104,function() action:FireServer("Ping") end)
+game:GetService("UserInputService").InputBegan:Connect(function(key,used)
+	if not used and (key.KeyCode==Enum.KeyCode.G or key.KeyCode==Enum.KeyCode.DPadUp) then action:FireServer("Ping") end
+end)
 local hitUntil = 0
 action.OnClientEvent:Connect(function(event, name, hp, damage, step)
 	if event == "Hit" then
@@ -612,6 +616,8 @@ while task.wait(0.2) do
 	attack.Visible = playing and not menu.Visible
 	attack.Position = if narrow then UDim2.new(1, -112, 0, 156) else UDim2.new(1, -112, 0, 46)
 	dodge.Visible, block.Visible = attack.Visible, attack.Visible
+	ping.Visible = attack.Visible
+	ping.Position = if narrow then UDim2.fromOffset(196,156) else UDim2.new(1,-112,0,160)
 	dodge.Position = UDim2.new(1, -112, 0, if narrow then 194 else 84)
 	block.Position = UDim2.new(1, -112, 0, if narrow then 232 else 122)
 	local now = workspace:GetServerTimeNow()

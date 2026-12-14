@@ -53,3 +53,7 @@ Después de once extracciones cada cuarta acción suma presión. Menos de cinco 
 ## 14 · Ecos locales de baja cordura
 
 Con menos de 35 de cordura la cámara puede encontrar una silueta periférica de 1,8 s. La semilla y el jugador condicionan la aparición. Movimiento reducido suprime estos ecos y el contraste de estrés. Sin colisión, daño ni cambios de control. Audio de pasos y susurros pendiente de licencia.
+
+## 15 · Indicadores de equipo, señales y reanimación en el lugar de caída
+
+La última muerte deja un marcador si quedan aliados vivos. Un compañero a diez studs puede gastar un vendaje para devolver al jugador sin vidas de reserva. No se repone el inventario. Señalar con G, cruceta arriba o botón marca la posición cinco segundos. Verificar las carreras de muerte y reaparición de Roblox y dos intentos simultáneos de rescate.
