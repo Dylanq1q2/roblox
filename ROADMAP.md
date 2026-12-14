@@ -14,7 +14,7 @@ Orden de trabajo de Dylan sobre los criterios de docs/Alpha.md y las fases de do
 - Código previo de 20 espacios, cinco accesos por teclado, consumo, descarte, movimiento y recetas. Código y pruebas de pilas de diez, cantidades, separación, orden y costes. Pendientes iconos, rarezas, detalles, arrastre, equipamiento, ampliación, categorías, desbloqueos, estaciones, almacenamiento compartido y cocina.
 
 ## 4 · Construcción
-- Código previo de rotación, cuadrícula, cimientos, paredes, puerta, ventana, escalera, tejado, fogata, cofre y colector. Pendientes previsualización verde y roja, encaje modular, camas, cultivos, agua y almacenamiento ampliados, reparación, demolición, piedra y cooperación.
+- Código previo de rotación, cuadrícula, cimientos, paredes, puerta, ventana, escalera, tejado, fogata, cofre y colector. Código de previsualización verde y roja y pruebas de límites. Desmontaje por propietario sin devolución, salvo baliza y cofre con contenido. Pendientes encaje modular, camas, cultivos, agua y almacenamiento ampliados, reparación, piedra y cooperación.
 
 ## 5 · Puerto
 - Código previo de lateral, tienda, clases, mascota, grupo, racha, ruleta y cofre. Pendientes inventario permanente, misiones diarias y semanales, tiempo de juego, animación de cofre, niveles, logros, títulos, ajustes, dificultad, resultados detallados y tutorial.

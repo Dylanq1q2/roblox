@@ -133,6 +133,8 @@ local recipe = button(menu, "", 46, 216, 268, function()
 	action:FireServer("Plan", plan, ghost.Position, rotation)
 end)
 recipe.TextSize = 12
+local surface = RaycastParams.new()
+surface.FilterType = Enum.RaycastFilterType.Include
 local function preview()
 	if not menu.Visible or plan <= 7 then
 		ghost.Parent = nil
@@ -141,12 +143,14 @@ local function preview()
 		return
 	end
 	local cost = {}
+	local enough = true
 	for k, n in plans.cost[plan] do
 		local have = 0
 		for i = 1, 20 do
 			if player:GetAttribute("Slot" .. i) == k then have += player:GetAttribute("Count" .. i) or 1 end
 		end
 		if plan == 17 and workspace:GetAttribute("Core") then have = 1 end
+		if have < n then enough = false end
 		table.insert(cost, k .. " " .. have .. "/" .. n)
 	end
 	recipe.Text = plans.names[plan] .. " · " .. table.concat(cost, " + ")
@@ -158,6 +162,19 @@ local function preview()
 		ghost.CFrame = CFrame.new(plans.snap(pos.X), d[4], plans.snap(pos.Z))
 			* CFrame.Angles(0, rotation * math.pi / 2, 0)
 			* CFrame.Angles(if plan == 12 then math.rad(26) else 0, 0, 0)
+		local island = workspace:FindFirstChild("Isla")
+		if not island then
+			ghost.Parent = nil
+			return
+		end
+		local at = Vector3.new(ghost.Position.X, 0, ghost.Position.Z)
+		surface.FilterDescendantsInstances = { island }
+		local hit = workspace:Raycast(at + Vector3.yAxis * 10, -Vector3.yAxis * 12, surface)
+		local ground = hit ~= nil and hit.Instance:GetAttribute("Ground") == true
+		local free = plan ~= 17 or not workspace:GetAttribute("Beacon")
+		local allowed = enough and plans.canPlace(at.Magnitude, (at - root.Position).Magnitude, ground, free)
+		ghost.Color = Color3.fromHex(if allowed then "53E4CA" else "F45757")
+		notice.Text = if allowed then "Listo para construir" elseif not enough then "Faltan materiales" else "Busca suelo libre"
 		ghost.Parent = workspace
 	end
 end
@@ -472,7 +489,6 @@ while task.wait(0.2) do
 		math.floor(left / 60),
 		left % 60
 	)
-	preview()
 	for i, b in slots do
 		local item = player:GetAttribute("Slot" .. i)
 		local count = player:GetAttribute("Count" .. i) or 1
@@ -480,6 +496,7 @@ while task.wait(0.2) do
 		b.BackgroundColor3 = Color3.fromHex(if selected == i then "287D74" else "17414A")
 	end
 	notice.Text = player:GetAttribute("Aviso") or "Elige un objeto y un espacio libre para moverlo"
+	preview()
 	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	for k, bar in bars do
 		local value = if k == "Salud" then (if h then h.Health else 0) else player:GetAttribute(k) or 0

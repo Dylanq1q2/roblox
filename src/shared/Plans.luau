@@ -57,4 +57,7 @@ P.shape = {
 	{ 4, 2, 4, 1 },
 	{ 2, 10, 2, 5 },
 }
+function P.canPlace(radius: number, distance: number, ground: boolean, free: boolean): boolean
+	return radius >= 12 and distance <= 17 and ground and free
+end
 return P

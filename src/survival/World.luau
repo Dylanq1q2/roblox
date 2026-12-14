@@ -189,6 +189,7 @@ return function()
 			style.material
 		)
 		tile.CanCollide = true
+		tile:SetAttribute("Ground", true)
 		if cell.item then
 			resource(tile, base * CFrame.Angles(0, cell.angle, 0), cell.item)
 		end

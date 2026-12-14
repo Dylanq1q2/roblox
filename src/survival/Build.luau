@@ -43,14 +43,14 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any)
 	local x, z = P.snap(pos.X), P.snap(pos.Z)
 	local at = Vector3.new(x, 0, z)
 	local key = tostring(workspace:GetAttribute("Round")) .. ":" .. x .. ":" .. z
-	if occupied[key] or (at - root.Position).Magnitude > 17 or at.Magnitude < 12 then
+	if not P.canPlace(at.Magnitude, (at - root.Position).Magnitude, true, not occupied[key]) then
 		return
 	end
 	local filter = RaycastParams.new()
 	filter.FilterType = Enum.RaycastFilterType.Include
 	filter.FilterDescendantsInstances = { workspace.Isla }
 	local hit = workspace:Raycast(at + Vector3.yAxis * 10, -Vector3.yAxis * 12, filter)
-	if not hit or hit.Instance.Parent ~= workspace.Isla then
+	if not hit or not hit.Instance:GetAttribute("Ground") then
 		p:SetAttribute("Aviso", "Busca suelo libre")
 		return
 	end
@@ -75,6 +75,24 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any)
 	part.Material = Enum.Material.WoodPlanks
 	part.Color = Color3.fromRGB(151, 97, 54)
 	part.Parent = workspace.Isla
+	if i ~= 17 then
+		local remove = Instance.new("ProximityPrompt")
+		remove.ActionText = "Desmontar"
+		remove.ObjectText = name .. " · sin devolución"
+		remove.KeyboardKeyCode = Enum.KeyCode.X
+		remove.GamepadKeyCode = Enum.KeyCode.ButtonX
+		remove.HoldDuration = 2
+		remove.UIOffset = Vector2.new(0, 70)
+		remove.Parent = part
+		remove.Triggered:Connect(function(user)
+			local h = user.Character and user.Character:FindFirstChildOfClass("Humanoid")
+			if user ~= p or not user:GetAttribute("Playing") or not h or h.Health <= 0 or not h.RootPart
+				or not part.Parent or part:GetAttribute("Stored")
+				or not ((h.RootPart.Position - part.Position).Magnitude <= 10) then return end
+			occupied[key] = nil
+			part:Destroy()
+		end)
+	end
 	if i == 10 then
 		interact(part, "Abrir / cerrar", function()
 			part.CanCollide = not part.CanCollide
@@ -98,9 +116,11 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any)
 			if stored then
 				if I.trade(user, {}, stored) then
 					stored = nil
+					part:SetAttribute("Stored", false)
 				end
 			elseif I.trade(user, { Madera = 1 }, nil) then
 				stored = "Madera"
+				part:SetAttribute("Stored", true)
 			end
 		end)
 	elseif i == 16 then
