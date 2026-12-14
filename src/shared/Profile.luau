@@ -1,6 +1,7 @@
 --!strict
 local P = {}
 export type Data = {
+	journal: {[string]:number}?,
 	days: { [string]: number }?,
 	streak: number?,
 	version: number,
@@ -20,6 +21,12 @@ function P.valid(value: any): boolean
 		if not natural(value[key]) then return false end
 	end
 	if value.streak ~= nil and not natural(value.streak) then return false end
+	if value.journal~=nil then
+		if type(value.journal)~="table" then return false end
+		for k,v in value.journal do
+			if type(k)~="string" or #k>50 or not natural(v) then return false end
+		end
+	end
 	if value.days ~= nil then
 		if type(value.days) ~= "table" then return false end
 		for key, day in value.days do
@@ -73,6 +80,37 @@ function P.finish(data: Data, id: string, won: boolean, nights: number, anger: n
 		updated.days = copy
 		updated.xp += 25
 	end
+	return updated
+end
+export type Trip = {role:string, zones:{string}, rescued:boolean}
+function P.record(data: Data,id: string,won: boolean,nights: number,anger: number,day: number,trip: Trip): Data
+	local updated=P.finish(data,id,won,nights,anger,day)
+	if updated==data then return data end
+	local journal: {[string]:number}=table.clone(data.journal or {})
+	updated.journal=journal
+	local week=math.floor((day+3)/7)
+	if (journal.week or 0)<week then
+		journal.week=week
+		journal.nights=0
+	end
+	local prev=journal.nights or 0
+	if journal.week==week then
+		journal.nights=prev+nights
+		if prev<10 and journal.nights>=10 then updated.coins+=60 end
+	end
+	for _,zone in trip.zones do
+		if not journal[zone] then
+			journal[zone]=1
+			journal.visited=(journal.visited or 0)+1
+			updated.xp+=10
+		end
+	end
+	if trip.rescued then
+		journal.rescues=(journal.rescues or 0)+1
+		updated.xp+=15
+	end
+	local key="Role"..trip.role
+	journal[key]=(journal[key] or 0)+nights
 	return updated
 end
 function P.buy(data: Data, id: string): Data

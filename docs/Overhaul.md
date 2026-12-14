@@ -65,3 +65,7 @@ Las tres colas comparten puerto y garantizan pertenencia única. En cooperativo,
 ## 17 · Iconos de inventario y lectura visual tras la primera partida en Studio
 
 En Play individual con FastTest, semilla 42, se comprobó el embarque mediante evento de cliente, recogida con prompts, cuerda, fogata, panel de mochila y retrato de Equipo. La generación de terreno indicó 814 ms en la primera ejecución. La prueba mostró iconos sin glifo y frondas redondeadas en exceso. Se sustituyeron por marcas de categoría y elipsoides. No se han completado todas las pantallas ni la revisión en móvil y mando.
+
+## 18 · Registrar exploración, maestrías, rescates y misión semanal
+
+Cada zona nueva da 10 XP una vez en el perfil y rescatar da 15 XP por partida, incluso en derrota. Cada cinco noches con una clase descuentan un segundo de recarga hasta cinco. Diez noches en una semana UTC desde lunes dan 60 monedas. El título responde a victoria, rescate o completar las zonas. Se mantiene la sesión local y el almacén experimental v1 mediante campos opcionales validados. Faltan prestigio, nuevas clases y mascotas, enciclopedia y pase.

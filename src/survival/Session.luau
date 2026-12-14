@@ -19,6 +19,8 @@ end)
 
 function S.start(p: Player)
 	Inventory.reset(p)
+	for i=1,8 do p:SetAttribute("Zone"..i,nil) end
+	p:SetAttribute("Rescued",false)
 	if p:GetAttribute("Supply") then
 		Inventory.trade(p, {}, "Agua limpia")
 		Inventory.trade(p, {}, "Vendaje")
@@ -94,6 +96,10 @@ function S.tick(dark: boolean)
 		local biome = Island.zone(workspace:GetAttribute("IslandSeed"),pos.X,pos.Y,pos.Z)
 		local zone = Zones.list[biome]
 		p:SetAttribute("Biome",biome)
+		local zoneId = table.find(Zones.names,biome)
+		if zoneId and pos.Y>0 and pos.X^2+pos.Z^2<420^2 and not p:GetAttribute("Zone"..zoneId) then
+			p:SetAttribute("Zone"..zoneId,true)
+		end
 		m = math.clamp(m-zone.fear,0,100)
 		speed *= zone.speed
 		local feet = p:GetAttribute("GearFeet")

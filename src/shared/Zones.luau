@@ -13,6 +13,7 @@ add("Cuevas","9CAAE4",-4,0.32,1,"Sigue la luz de los cristales")
 add("Volcán","FFB893",18,0.1,1,"Evita el cráter y bebe agua")
 add("Bosque corrupto","E2ADFF",-1,0.48,1,"La corrupción consume cordura")
 add("Ruinas ancestrales","FFDEA3",0,-0.2,1,"Lee las marcas de menor a mayor")
+Zones.names={"Playa","Bosque tropical","Pantano","Montañas","Cuevas","Volcán","Bosque corrupto","Ruinas ancestrales"}
 Zones.list = biomes
 function Zones.rune(step: number, value: number): number
 	return if value == step+1 then value else 0

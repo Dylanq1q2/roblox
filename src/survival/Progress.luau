@@ -18,6 +18,15 @@ local function show(p: Player, data: P.Data)
 	p:SetAttribute("XP", data.xp)
 	p:SetAttribute("Wins", data.wins)
 	p:SetAttribute("Best", data.best)
+	local j: {[string]:number}=data.journal or {}
+	p:SetAttribute("JournalWeek",j.week or 0)
+	p:SetAttribute("Weekly",j.nights or 0)
+	p:SetAttribute("Visited",j.visited or 0)
+	p:SetAttribute("Rescues",j.rescues or 0)
+	p:SetAttribute("Title",if (j.visited or 0)>=8 then "Cartógrafo" elseif (j.rescues or 0)>0 then "Socorrista" elseif data.wins>0 then "Navegante" else "Grumete")
+	for _,role in {"Superviviente","Médico","Explorador"} do
+		p:SetAttribute(if role=="Médico" then "MedicXP" else "XP"..role,j["Role"..role] or 0)
+	end
 	p:SetAttribute("Streak", data.streak or 0)
 	for key, day in data.days or {} do
 		p:SetAttribute(key .. "Day", day)
@@ -62,8 +71,12 @@ function G.finish(p: Player, id: string, won: boolean, nights: number, anger: nu
 		return
 	end
 	local day = math.floor(os.time() / 86400)
+	local trip: P.Trip = {role=p:GetAttribute("Role") or "Superviviente",rescued=p:GetAttribute("Rescued")==true,zones={}}
+	for i=1,8 do
+		if p:GetAttribute("Zone"..i) then table.insert(trip.zones,"Zone"..i) end
+	end
 	local function apply(old: P.Data?): P.Data
-		return P.finish(checked(p.UserId, old), id, won, nights, anger, day)
+		return P.record(checked(p.UserId, old), id, won, nights, anger, day,trip)
 	end
 	local db = store
 	if db then

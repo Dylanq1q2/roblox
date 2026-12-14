@@ -32,7 +32,8 @@ remote.OnServerEvent:Connect(function(p, action)
 	if action ~= "Skill" or now < (p:GetAttribute("Cooldown") or 0) then
 		return
 	end
-	p:SetAttribute("Cooldown", now + 30)
+	local mastery = p:GetAttribute(if role=="Médico" then "MedicXP" else "XP"..role) or 0
+	p:SetAttribute("Cooldown", now + 30 - math.min(5,math.floor(mastery/5)))
 	if role == "Médico" then
 		for _, ally in players:GetPlayers() do
 			local other = near(ally)

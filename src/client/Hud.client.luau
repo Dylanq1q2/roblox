@@ -486,7 +486,7 @@ end)
 titles.Guide = "Expedición"
 Style.button(info, "19425B", "5596A2")
 titles.Mission = "Misión diaria"
-descriptions.Mission = "Sobrevive tres noches en una expedición.\n\nRecibirás 25 XP extra al terminar la partida, una vez al día.\n\nSe renueva a las 00:00 UTC."
+
 local mission = button(ui, "", 0, 0, 222, function()
 	tab = "Mission"
 	popup.Visible = true
@@ -560,6 +560,9 @@ local function lobby(playing: boolean)
 	descriptions.Guide = (if nights then string.format("%s · %d noches · %d%% de hostilidad\n",
 		player:GetAttribute("Result") or "Expedición", nights, player:GetAttribute("LastAnger") or 0) else "")
 		.. "Elige clase y embarca en el mostrador verde.\nRecoge cocos y mangos. Abre la mochila para comer o fabricar.\nVence al Guardián y construye la baliza para escapar al amanecer de la quinta noche."
+	local weekly=if player:GetAttribute("JournalWeek")==math.floor((day+3)/7) then player:GetAttribute("Weekly") or 0 else 0
+	descriptions.Mission = string.format("%s · %d/8 regiones · %d rescates\n\nDiaria · 3 noches seguidas (+25 XP)\nSemanal · %d/10 noches (+60 monedas)\n\nCada zona nueva suma 10 XP. Reanimar suma 15 XP por partida.",
+		player:GetAttribute("Title") or "Grumete",player:GetAttribute("Visited") or 0, player:GetAttribute("Rescues") or 0, math.min(10,weekly))
 	detail.Text = descriptions[tab]
 		.. (if tab == "Daily" then "\n\nRacha registrada · " .. (player:GetAttribute("Streak") or 0) else "")
 	result.Position = UDim2.fromOffset(12, if rolling then 188 else 172)
