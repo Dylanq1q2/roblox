@@ -75,13 +75,13 @@ function Island.zone(seed: number,x: number,y: number,z: number): string
 	return biome
 end
 local loot: { [string]: {string} } = {
-	Playa = {"Coco","Piedra","Hoja de palma"},
-	["Bosque tropical"] = {"Madera","Fibra","Mango","Baya","Corteza","Resina"},
-	Pantano = {"Hongo","Arcilla","Cristal"},
-	["Montañas"] = {"Piedra","Cristal"},
-	["Volcán"] = {"Piedra","Cristal"},
-	["Bosque corrupto"] = {"Resina","Hongo"},
-	["Ruinas ancestrales"] = {"Corteza","Piedra"},
+	Playa = {"Coco","Piedra","Hoja de palma","Perla","Sal","Coco"},
+	["Bosque tropical"] = {"Madera","Fibra","Mango","Baya","Corteza","Resina","Semillas","Plátano","Madera"},
+	Pantano = {"Hongo","Arcilla","Cristal","Junco","Hierba","Agua turbia"},
+	["Montañas"] = {"Piedra","Cristal","Hierro","Cobre"},
+	["Volcán"] = {"Obsidiana","Cristal","Carbón"},
+	["Bosque corrupto"] = {"Resina","Hongo","Esencia"},
+	["Ruinas ancestrales"] = {"Corteza","Piedra","Reliquia"},
 }
 local starter: {[number]: string} = {
 	[-202]="Fibra", [-201]="Fibra", [-200]="Madera", [-199]="Coco", [-198]="Mango",
@@ -107,6 +107,16 @@ function Island.generate(seed: number): {Tile}
 				item = pool[math.floor(roll()*#pool)+1]
 			end
 			table.insert(tiles,{x=x,z=z,height=height,biome=biome,item=item,angle=roll()*6.28})
+		end
+	end
+	-- Reserve one accessible candidate per regional material before random surplus.
+	local indices: {[string]:number} = {}
+	for _,tile in tiles do
+		local pool = loot[tile.biome]
+		local nextIndex = (indices[tile.biome] or 0)+1
+		if tile.height>3 and pool[nextIndex] and math.max(math.abs(tile.x),math.abs(tile.z))>3 then
+			tile.item = pool[nextIndex]
+			indices[tile.biome] = nextIndex
 		end
 	end
 	return tiles

@@ -51,8 +51,12 @@ function I.use(p: Player, h: Humanoid, slot: any, target: any)
 		local bonus = B.food[item]
 		p:SetAttribute("Hambre", math.min(100, p:GetAttribute("Hambre") + bonus[1]))
 		p:SetAttribute("Agua", math.min(100, p:GetAttribute("Agua") + bonus[2]))
-		if item == "Vendaje" then
-			h.Health = math.min(100, h.Health + 35)
+		p:SetAttribute("Ate",true)
+		if item=="Agua turbia" then p:SetAttribute("Cordura",math.max(0,p:GetAttribute("Cordura")-12)) end
+		if item=="Elixir" then p:SetAttribute("Cordura",100) end
+		if item=="Tónico" then p:SetAttribute("Energia",100) end
+		if item == "Vendaje" or item=="Bálsamo" then
+			h.Health = math.min(100, h.Health + (if item=="Vendaje" then 35 else 50))
 		end
 		B.take(bag, slot)
 	end

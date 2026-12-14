@@ -21,3 +21,7 @@ La semilla selecciona cinco estados sin repetición por ronda. Lluvia y tormenta
 ## 6 · Conectar lluvia, refugio, descanso y temperatura
 
 La humedad acelera el enfriamiento nocturno. Un techo modera extremos. Descansar junto a fuego devuelve vida y cordura. La fatiga y la sed se anticipan en el HUD. Tasas propuestas en reposo de 0,14 de hambre y 0,20 de agua por segundo. El clima usa una carpeta de estructuras para no recorrer el bosque por jugador. Falta validar balance y mobiliario.
+
+## 7 · Ampliar materiales, consumibles y recolección regional
+
+Catálogo de 72 entradas con ID, origen, categoría, icono, uso y pila. Se prueba la distribución de materiales por 100 semillas antes del ajuste físico. Duraciones variables con comprobación temporal y de proximidad, rebrote de recursos no arbóreos y efectos de medicina y agua turbia. El equipo, la cocina, la parcela y los peces necesitan sus respectivos sistemas en las fases siguientes. Probar latencia de las pulsaciones en Studio.

@@ -21,12 +21,103 @@ B.items = {
 	"Recipiente",
 	"Antorcha",
 	"Núcleo de baliza",
+	"Hierro",
+	"Carbón",
+	"Cobre",
+	"Obsidiana",
+	"Perla",
+	"Esencia",
+	"Reliquia",
+	"Hierba",
+	"Semillas",
+	"Plátano",
+	"Junco",
+	"Sal",
+	"Agua turbia",
+	"Calabaza",
+	"Lisa",
+	"Trucha",
+	"Pez lunar",
+	"Ladrillo",
+	"Lingote",
+	"Cable",
+	"Lente",
+	"Circuito",
+	"Batería",
+	"Runa",
+	"Abono",
+	"Zumo",
+	"Infusión",
+	"Asado",
+	"Filete",
+	"Sopa",
+	"Conserva",
+	"Bálsamo",
+	"Elixir",
+	"Sombrero",
+	"Chaleco",
+	"Pantalón",
+	"Botas",
+	"Mochila",
+	"Amuleto",
+	"Cesta",
+	"Caña",
+	"Coraza",
+	"Faro portátil",
+	"Diadema",
+	"Escarpines",
+	"Tónico",
+	"Guiso",
+	"Pastel",
+	"Aceite",
+	"Tejido",
+	"Prisma",
+	"Festín",
 }
-B.food =
-	{ Coco = { 12, 35 }, Mango = { 28, 12 }, Baya = { 15, 5 }, Hongo = { 20, 0 }, ["Agua limpia"] = { 0, 55 }, Vendaje = {
-		0,
-		0,
-	} }
+B.food = {
+	["Coco"]={12,35},
+	["Mango"]={28,12},
+	["Baya"]={15,5},
+	["Hongo"]={20,0},
+	["Agua limpia"]={0,55},
+	["Vendaje"]={0,0},
+	["Plátano"]={20,9},
+	["Agua turbia"]={0,28},
+	["Calabaza"]={23,7},
+	["Lisa"]={13,0},
+	["Trucha"]={19,0},
+	["Pez lunar"]={40,10},
+	["Zumo"]={14,48},
+	["Infusión"]={8,45},
+	["Asado"]={39,6},
+	["Filete"]={48,8},
+	["Sopa"]={54,32},
+	["Conserva"]={50,10},
+	["Bálsamo"]={0,0},
+	["Elixir"]={0,12},
+	["Tónico"]={0,12},
+	["Guiso"]={55,16},
+	["Pastel"]={60,6},
+	["Festín"]={95,75},
+} :: {[string]: {number}}
+B.equipment = {
+	["Antorcha"]={slot="Accessory",armor=0},
+	["Sombrero"]={slot="Head",armor=4},
+	["Chaleco"]={slot="Torso",armor=10},
+	["Pantalón"]={slot="Legs",armor=6},
+	["Botas"]={slot="Feet",armor=4},
+	["Mochila"]={slot="Pack",armor=0},
+	["Amuleto"]={slot="Accessory",armor=8},
+	["Cesta"]={slot="Tool",armor=0},
+	["Caña"]={slot="Tool",armor=0},
+	["Coraza"]={slot="Torso",armor=22},
+	["Faro portátil"]={slot="Accessory",armor=5},
+	["Diadema"]={slot="Head",armor=15},
+	["Escarpines"]={slot="Feet",armor=9},
+} :: {[string]: {slot:string,armor:number}}
+function B.maximum(name: string): number
+	return if B.equipment[name] or name=="Núcleo de baliza" then 1 else 10
+end
 export type Stack = { name: string, count: number }
 export type Bag = { [number]: Stack }
 export type Cost = { [string]: number }
@@ -38,7 +129,7 @@ local function insert(bag: Bag, item: string): boolean
 		local stack = bag[i]
 		if not stack then
 			empty = empty or i
-		elseif stack.name == item and stack.count < B.limit then
+		elseif stack.name == item and stack.count < B.maximum(item) then
 			bag[i] = { name = item, count = stack.count + 1 }
 			return true
 		end

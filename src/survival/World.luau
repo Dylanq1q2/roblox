@@ -37,7 +37,7 @@ local function resource(tile: Part, base: CFrame, item: string)
 	local root: Part
 	if item == "Coco" or item == "Madera" or item == "Mango" then
 		root = Scenery.tree(tile,base,item,tile.Name=="Bosque corrupto")
-	elseif item == "Baya" then
+	elseif item == "Baya" or item == "Semillas" or item=="Plátano" then
 		root = block(tile, item, base * CFrame.new(0, 1, 0), v(4, 2, 4), rgb(45, 124, 68), leaf)
 		for i = 1, 5 do
 			block(
@@ -54,7 +54,7 @@ local function resource(tile: Part, base: CFrame, item: string)
 		if item == "Resina" then
 			block(root, "Ámbar", base * CFrame.new(0, 2, 0), v(1, 1, 2), rgb(245, 159, 27), Enum.Material.Neon)
 		end
-	elseif item == "Fibra" or item == "Hoja de palma" then
+	elseif item == "Fibra" or item == "Hoja de palma" or item=="Hierba" or item=="Junco" then
 		root = block(tile, item, base * CFrame.new(0, 1, 0), v(1, 2, 1), rgb(77, 153, 49), leaf)
 		for i = 1, 5 do
 			block(
@@ -69,13 +69,13 @@ local function resource(tile: Part, base: CFrame, item: string)
 	elseif item == "Hongo" then
 		root = block(tile, item, base * CFrame.new(0, 1, 0), v(1, 2, 1), rgb(245, 224, 184), wood)
 		block(root, "Sombrero", base * CFrame.new(0, 2, 0), v(3, 1, 3), rgb(183, 81, 224), Enum.Material.Neon)
-	elseif item == "Cristal" then
+	elseif item == "Cristal" or item=="Esencia" or item=="Reliquia" then
 		root = block(
 			tile,
 			item,
 			base * CFrame.new(0, 2, 0) * CFrame.Angles(0, 0, 0.3),
 			v(2, 5, 2),
-			rgb(57, 238, 245),
+			if item=="Esencia" then rgb(210,83,242) elseif item=="Reliquia" then rgb(255,176,45) else rgb(57,238,245),
 			Enum.Material.Neon
 		)
 	else
@@ -95,20 +95,30 @@ local function resource(tile: Part, base: CFrame, item: string)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ObjectText = item
 	prompt.ActionText = "Recoger"
-	prompt.HoldDuration = 0.4
+	prompt.HoldDuration = if item=="Madera" then 1.15 elseif item=="Hierro" or item=="Obsidiana" then 1.6 else 0.4
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = anchor
 	tile:SetAttribute("Resource",item)
 	tile:SetAttribute("Harvested",false)
 	local claimed = false
+	local holds: {[Player]: number} = setmetatable({}, {__mode="k"}) :: any
+	prompt.PromptButtonHoldBegan:Connect(function(player)
+		local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if player:GetAttribute("Playing") and h and h.RootPart and (h.RootPart.Position-anchor.WorldPosition).Magnitude <= 11 then
+			holds[player] = os.clock()
+		end
+	end)
 	prompt.Triggered:Connect(function(player)
 		local character = player.Character
 		local body = character and character:FindFirstChildOfClass("Humanoid")
 		local pivot = character and character:FindFirstChild("HumanoidRootPart")
-		if claimed or not body or body.Health <= 0 or not pivot or not pivot:IsA("BasePart") then
+		if claimed or not tile.Parent or not player:GetAttribute("Playing") or not body or body.Health <= 0 or not pivot or not pivot:IsA("BasePart") then
 			return
 		end
-		if (pivot.Position - anchor.WorldPosition).Magnitude > prompt.MaxActivationDistance then
+		local began = holds[player]
+		holds[player] = nil
+		if not began or os.clock()-began < prompt.HoldDuration*0.75 or os.clock()-began>prompt.HoldDuration+3 then return end
+		if not ((pivot.Position - anchor.WorldPosition).Magnitude <= prompt.MaxActivationDistance) then
 			return
 		end
 		if not Inventory.trade(player, {}, item) then
@@ -117,6 +127,14 @@ local function resource(tile: Part, base: CFrame, item: string)
 		end
 		claimed = true
 		tile:SetAttribute("Harvested",true)
+		player:SetAttribute("Gathered",true)
+		if item~="Madera" and item~="Coco" and item~="Mango" then
+			task.delay(155,function()
+				if tile.Parent and tile:GetAttribute("Harvested") and not tile:FindFirstChildOfClass("Part") then
+					resource(tile,base,item)
+				end
+			end)
+		end
 		action:FireClient(player, "Pickup", item)
 		player:SetAttribute("Aviso", "+ " .. item)
 		root:Destroy()

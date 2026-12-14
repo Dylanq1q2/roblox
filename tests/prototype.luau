@@ -6,7 +6,8 @@ local _, _, energy, mind, speed = V.tick(100, 100, 0, 100, true, false)
 assert(energy == 4 and mind == 100 and speed == 10)
 local B = require("../src/shared/Bag")
 local bag: B.Bag = {}
-for _, item in B.items do
+for i, item in B.items do
+	if i>20 then break end
 	assert(B.trade(bag, {}, item))
 end
 assert(#bag == 20 and not B.trade(bag, {}, "Nuevo"))

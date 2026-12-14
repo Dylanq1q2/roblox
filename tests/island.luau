@@ -25,7 +25,7 @@ for seed = 1, 100 do
 		end
 	end
 	assert(biomes.Playa and biomes.Pantano and biomes["Bosque tropical"])
-	for _, name in { "Coco", "Piedra", "Hoja de palma", "Madera", "Fibra", "Mango", "Hongo", "Arcilla", "Cristal" } do
+	for _, name in { "Coco", "Piedra", "Hoja de palma", "Madera", "Fibra", "Mango", "Hongo", "Arcilla", "Cristal","Semillas","Hierro","Cobre","Carbón","Obsidiana","Reliquia","Junco","Esencia","Hierba","Perla","Agua turbia","Plátano","Sal" } do
 		assert(drops[name], name .. " missing on " .. seed)
 	end
 	local signature = table.concat(layout, ",")
