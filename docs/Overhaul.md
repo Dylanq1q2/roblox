@@ -45,3 +45,7 @@ Parcela y semilla requieren riego o lluvia. El invernadero mantiene el riego. El
 ## 12 · Diez arquetipos, patrulla y cambio de fase del Guardián
 
 El servidor avisa un segundo antes de aplicar el efecto. El Guardián gana alcance, rapidez y potencia al llegar a media vida. Los cuerpos combinan formas soldadas y varias especies comparten silueta. Se intenta [PathfindingService](https://create.roblox.com/docs/characters/pathfinding) ante desniveles u obstáculos con dos cálculos simultáneos como máximo. Validar rutas, alcance, colocación en costas variables y señales con cuatro jugadores. No todas las especies aparecen si el punto está sumergido.
+
+## 13 · Hacer que la isla responda al uso de recursos
+
+Después de once extracciones cada cuarta acción suma presión. Menos de cinco al cambiar el ciclo reduce seis puntos. Se conservan tala y replantación. Los cinco estados alteran color de la hierba, niebla, radio de percepción, previsión del próximo ciclo y recompensas. Desde Agresiva aparecen refuerzos nocturnos. Comprobar si el grupo de cuatro necesita otro umbral.

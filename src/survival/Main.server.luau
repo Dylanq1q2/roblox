@@ -42,11 +42,16 @@ while true do
 		then 5
 		else 1
 	local result: string? = nil
+	local weather = "Despejado"
 	repeat
 		elapsed, second = Match.clock(workspace:GetServerTimeNow() - start, pace)
 		local cycle, phase, left = Rules.phase(elapsed)
-		local weather = Events.weather(workspace:GetAttribute("IslandSeed"), cycle)
 		if workspace:GetAttribute("Cycle") ~= cycle then
+			if cycle>1 and (workspace:GetAttribute("Harvests") or 0)<5 then
+				workspace:SetAttribute("Hostility",math.max(0,workspace:GetAttribute("Hostility")-6))
+			end
+			workspace:SetAttribute("Harvests",0)
+			weather = Events.forecast(workspace:GetAttribute("IslandSeed"),cycle,workspace:GetAttribute("Hostility"))
 			applyWeather(weather,cycle)
 			workspace.GlobalWind = Vector3.new(if weather=="Viento" or weather=="Tormenta" then 55 else 7,0,3)
 		end
