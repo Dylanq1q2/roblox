@@ -4,6 +4,10 @@
 
 Para acortar la prueba añade a Workspace el atributo booleano FastTest con valor true antes de Play. Solo en Studio, los cinco ciclos durarán cuatro minutos en total. El hambre y los encuentros siguen en tiempo real. Para reproducir el mapa añade IslandSeed de tipo Number con un entero entre 1 y 2147483646.
 
+## Diagnóstico de arranque
+
+Con Rojo 7.7 de supervivencia en localhost, ejecutar `.\VALIDAR.ps1 -Live`. En edición comprobar ServerScriptService → Main → Dock junto a Port y Travel. En Play deben aparecer ReplicatedStorage → Action y Board, el muelle y JUGAR. Probar Individual, confirmar que se crea Workspace → Isla y que desaparece la carga. Si se trabaja con una copia antigua, revisar los cambios propuestos por Rojo o abrir survival.rbxlx recién compilado. La verificación del servidor HTTP no confirma la aplicación de cambios en Studio.
+
 ## Comprobaciones pendientes en Studio
 
 - Play individual. Comprobar la consola de salida, la aparición en el muelle, la selección de clase y el embarque. Recorrer playa, bosque y pantano.

@@ -1,8 +1,7 @@
 --!strict
 local player = game:GetService("Players").LocalPlayer
-local remote = game:GetService("ReplicatedStorage"):WaitForChild("Board") :: RemoteEvent
 
-return function(ui: Frame)
+return function(ui: Frame, remote: RemoteEvent)
 	local open = false
 	local errorText = ""
 	local function control(parent: Instance, text: string, y: number, click: (() -> ())?)
@@ -66,7 +65,7 @@ return function(ui: Frame)
 		local results = (player:GetAttribute("ResultsUntil") or 0) > workspace:GetServerTimeNow()
 		if playing or loading or popup or not available or queued then open = false end
 		local size = workspace:GetAttribute("CrewSize") or 0
-		local captain = player:GetAttribute("Captain")
+		local captain = player:GetAttribute("Captain") == true
 		play.Position = if ui.Size.X.Offset < 510 then UDim2.fromOffset(128, 198) else UDim2.new(0.5, -95, 0, 198)
 		sheet.Visible = not playing and (open or queued or loading == true or results)
 		play.Visible = available and not playing and not popup and not sheet.Visible

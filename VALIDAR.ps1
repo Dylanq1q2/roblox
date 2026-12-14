@@ -1,3 +1,4 @@
+param([switch]$Live)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $tools = "$env:LOCALAPPDATA\TheWildlands"
@@ -15,3 +16,4 @@ Invoke-Checked luau-compile @sources > $null
 foreach ($test in $tests) { Invoke-Checked luau $test }
 foreach ($place in 'lobby','survival') { Invoke-Checked rojo build "$place.project.json" -o "$place.rbxlx" }
 Invoke-Checked python -X utf8 tests/place.py
+if ($Live) { Invoke-Checked python -X utf8 tests/live.py }

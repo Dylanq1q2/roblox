@@ -10,9 +10,6 @@
     "ServerScriptService": {
       "Main": {
         "$path": "src/survival"
-      },
-      "Dock": {
-        "$path": "src/server/Dock.luau"
       }
     },
     "Workspace": {

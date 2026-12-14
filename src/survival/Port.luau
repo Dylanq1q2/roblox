@@ -1,7 +1,7 @@
 --!strict
 local Session = require(script.Parent.Session)
 local P = {}
-local dock = require(game:GetService("ServerScriptService").Dock)
+local dock = require(script.Parent.Dock)
 P.waitGroup = dock.waitGroup
 function P.deploy(p: Player)
 	p:SetAttribute("Queued", false)

@@ -3,6 +3,7 @@
 Orden de trabajo de Dylan sobre los criterios de docs/Alpha.md y las fases de docs/GDD.md §16. «Código» indica implementación pendiente de prueba en Studio. «Prueba» indica una regla automatizada. El resto son propuestas.
 
 ## 1 · Auditoría en curso
+- Corregido el arranque de supervivencia cuando Rojo servía Port sin Dock. Ambos viven en la misma carpeta. Se comprueban las rutas XML y opcionalmente las fuentes del servidor activo con VALIDAR.ps1 -Live. Pendiente repetir Play en Studio.
 - Código y prueba de reloj normal y acelerado. El amanecer detiene hambre y sed, el Guardián sigue activo. Simulaciones con 1 y 4, victoria, derrota, mochila llena, recetas, premios repetidos y semillas. Sin lluvia ni carrera se agota primero el agua (~417 s) y después el hambre (~556 s). Conservar tasas hasta medir rutas reales.
 - Código de limpieza de muertes, salidas durante embarque, cierre antes de guardar, filtros de acciones, descarte de destinos inválidos y ajuste de vida según participantes.
 - Siguiente comprobación en Studio según docs/Pruebas.md. Revisar aparición, reaparición, desconexiones, disputa de recursos, costes, duplicados, latencia, rendimiento y dos rondas consecutivas. Conexión TCP de Studio al servidor Rojo observada. Pendiente verificar aplicación de cambios en el explorador, entrada táctil y mando.

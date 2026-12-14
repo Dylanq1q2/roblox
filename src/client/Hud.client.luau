@@ -1,11 +1,33 @@
 --!strict
 local player = game:GetService("Players").LocalPlayer
 local storage = game:GetService("ReplicatedStorage")
-local action = storage:WaitForChild("Action") :: RemoteEvent
 local screen = Instance.new("ScreenGui")
 screen.Name = "Wildlands"
 screen.ResetOnSpawn = false
 screen.Parent = player:WaitForChild("PlayerGui")
+local startup = Instance.new("TextLabel", screen)
+startup.Size = UDim2.fromScale(0.82, 0.16)
+startup.AnchorPoint = Vector2.new(0.5, 0.5)
+startup.Position = UDim2.fromScale(0.5, 0.5)
+startup.BackgroundColor3 = Color3.fromHex("0B1926")
+startup.TextColor3 = Color3.fromHex("FFF4D9")
+startup.Font = Enum.Font.GothamBold
+startup.TextSize = 17
+startup.TextWrapped = true
+startup.ZIndex = 20
+startup.Text = "Preparando el puerto…"
+local function channel(name: string): RemoteEvent
+	local event = storage:WaitForChild(name, 10)
+	if not event or not event:IsA("RemoteEvent") then
+		startup.Text = if game:GetService("RunService"):IsStudio()
+			then "Falta " .. name .. ". Detén Play, abre survival.rbxlx actualizado y vuelve a probar."
+			else "No se pudo conectar al puerto. Vuelve a entrar."
+		error("THE WILDLANDS · Falta ReplicatedStorage." .. name)
+	end
+	return event
+end
+local action = channel("Action")
+local board = channel("Board")
 local ui = Instance.new("Frame", screen)
 ui.BackgroundTransparency = 1
 local scale = Instance.new("UIScale", ui)
@@ -381,7 +403,7 @@ local info = button(ui, "Guía", 0, 0, 190, function()
 	popup.Visible = true
 end)
 titles.Guide = "Expedición"
-local boarding = require(script.Parent.Boarding)(ui)
+local boarding = require(script.Parent.Boarding)(ui, board)
 local function lobby(playing: boolean)
 	local waiting = player:GetAttribute("Queued")
 	if playing or waiting or player:GetAttribute("Loading") then
@@ -443,6 +465,7 @@ local function lobby(playing: boolean)
 		elseif tab == "Chest" then "Abrir cofre"
 		else "Reclamar"
 end
+startup:Destroy()
 while task.wait(0.2) do
 	local playing = player:GetAttribute("Playing") == true
 	local size = screen.AbsoluteSize

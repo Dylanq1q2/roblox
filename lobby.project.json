@@ -12,7 +12,7 @@
         "$path": "src/lobby"
       },
       "Dock": {
-        "$path": "src/server/Dock.luau"
+        "$path": "src/survival/Dock.luau"
       },
       "Progress": {
         "$path": "src/survival/Progress.luau"

@@ -43,4 +43,6 @@ python3 tests/place.py
 
 En Windows puedes ejecutar `.\VALIDAR.ps1` desde PowerShell con estas herramientas en PATH o en las subcarpetas luau, python y Rojo-7.5.1 de %LOCALAPPDATA%\TheWildlands.
 
+Si cambian las rutas de survival.project.json, detén y reinicia el servidor Rojo y vuelve a conectar Studio. Con Rojo 7.7 activo, .\VALIDAR.ps1 -Live compara también los scripts servidos con src. Si Play se queda vacío, detén Play y abre la compilación actual survival.rbxlx con Ctrl+O.
+
 Para sincronizar cambios ejecuta `rojo serve survival.project.json` y conecta el complemento Rojo. Las compilaciones quedan fuera de Git.
