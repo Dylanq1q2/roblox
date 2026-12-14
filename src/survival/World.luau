@@ -126,6 +126,7 @@ local function resource(tile: Part, base: CFrame, item: string)
 			return
 		end
 		claimed = true
+		if player:GetAttribute("GearTool")=="Cesta" and Inventory.trade(player,{},item) then Inventory.tool(player,"Cesta") end
 		tile:SetAttribute("Harvested",true)
 		player:SetAttribute("Gathered",true)
 		if item~="Madera" and item~="Coco" and item~="Mango" then

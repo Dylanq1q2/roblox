@@ -118,14 +118,46 @@ B.equipment = {
 function B.maximum(name: string): number
 	return if B.equipment[name] or name=="Núcleo de baliza" then 1 else 10
 end
-export type Stack = { name: string, count: number }
+export type Stack = { name: string, count: number, uses: number? }
 export type Bag = { [number]: Stack }
 export type Cost = { [string]: number }
 B.limit = 10
 
+-- Negative keys hold equipped stacks, positive keys hold carried ones.
+B.slots = {"Head","Torso","Legs","Feet","Pack","Accessory","Tool"}
+function B.capacity(bag: Bag): number
+	return if bag[-5] then 25 else 20
+end
+function B.equip(bag: Bag,index: number): boolean
+	local stack = bag[index]
+	if not stack then return false end
+	if index<0 then
+		if index==-5 then
+			for i=21,25 do if bag[i] then return false end end
+		end
+		for i=1,(if index==-5 then 20 else B.capacity(bag)) do
+			if not bag[i] then bag[i]=stack
+				bag[index]=nil
+				return true end
+		end
+		return false
+	end
+	local gear = B.equipment[stack.name]
+	if not gear then return false end
+	local slot = -(table.find(B.slots,gear.slot) :: number)
+	bag[index],bag[slot] = bag[slot],stack
+	return true
+end
+function B.wear(bag: Bag): boolean
+	local tool = bag[-7]
+	if not tool then return false end
+	local left = (tool.uses or 15)-1
+	if left<=0 then bag[-7]=nil else bag[-7]={name=tool.name,count=1,uses=left} end
+	return true
+end
 local function insert(bag: Bag, item: string): boolean
 	local empty: number? = nil
-	for i = 1, 20 do
+	for i = 1, B.capacity(bag) do
 		local stack = bag[i]
 		if not stack then
 			empty = empty or i
@@ -151,7 +183,7 @@ end
 function B.split(bag: Bag, slot: number): boolean
 	local stack = bag[slot]
 	if not stack or stack.count < 2 then return false end
-	for i = 1, 20 do
+	for i = 1, B.capacity(bag) do
 		if not bag[i] then
 			local half = math.floor(stack.count / 2)
 			bag[i] = { name = stack.name, count = half }
@@ -164,24 +196,50 @@ end
 
 function B.sort(bag: Bag)
 	local sorted: Bag = {}
-	for i = 1, 20 do
+	for i = 1, B.capacity(bag) do
 		if bag[i] then table.insert(sorted, bag[i]) end
 	end
 	table.sort(sorted, function(a, b) return a.name < b.name end)
-	table.clear(bag)
+	for i=1,B.capacity(bag) do bag[i]=nil end
 	for _, stack in sorted do
+		if stack.uses then
+			for i=1,B.capacity(bag) do
+				if not bag[i] then
+					bag[i]=stack
+					break
+				end
+			end
+			continue
+		end
 		for _ = 1, stack.count do
 			assert(insert(bag, stack.name))
 		end
 	end
 end
 
+function B.transfer(from: Bag,to: Bag,index: number): boolean
+	local stack = from[index]
+	if not stack or index<=0 or from==to then return false end
+	if stack.uses then
+		for i=1,B.capacity(to) do
+			if not to[i] then
+				to[i]=stack
+				from[index]=nil
+				return true
+			end
+		end
+		return false
+	end
+	if not insert(to,stack.name) then return false end
+	B.take(from,index)
+	return true
+end
 function B.trade(bag: Bag, cost: Cost, output: string?): boolean
 	-- Stacks are replaced, never mutated, so a failed trade leaves all counts intact.
 	local nextBag = table.clone(bag)
 	for name, n in cost do
 		local remaining = n
-		for i = 1, 20 do
+		for i = 1, B.capacity(bag) do
 			while remaining > 0 and nextBag[i] and nextBag[i].name == name do
 				B.take(nextBag, i)
 				remaining -= 1
@@ -190,7 +248,7 @@ function B.trade(bag: Bag, cost: Cost, output: string?): boolean
 		if remaining > 0 then return false end
 	end
 	if output and not insert(nextBag, output) then return false end
-	for i = 1, 20 do bag[i] = nextBag[i] end
+	for i = 1, B.capacity(bag) do bag[i] = nextBag[i] end
 	return true
 end
 return B

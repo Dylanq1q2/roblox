@@ -103,7 +103,7 @@ local items = require(storage.Shared.ItemDisplay)
 local bagRules = require(storage.Shared.Bag)
 local hintsUntil = 0
 local slots: { TextButton } = {}
-for i = 1, 20 do
+for i = 1, 25 do
 	local b = button(menu, "", 8 + ((i - 1) % 5) * 71, 8 + math.floor((i - 1) / 5) * 43, 68, function()
 		if player:GetAttribute("Slot" .. i) then
 			hintsUntil = os.clock() + 4
@@ -119,6 +119,7 @@ for i = 1, 20 do
 	Style.edge(b, "47809A", 1)
 	slots[i] = b
 end
+local loadout = require(script.Parent.Loadout)(menu,slots,action,button,function() return selected end,function(i: number) selected=i end)
 button(menu, "Usar", 8, 184, 54, function()
 	action:FireServer("Slot", selected)
 end)
@@ -175,6 +176,7 @@ recipe.TextSize = 12
 local surface = RaycastParams.new()
 surface.FilterType = Enum.RaycastFilterType.Include
 local function preview()
+	if menu.Visible and loadout() then ghost.Parent=nil return end
 	if not menu.Visible or plan <= 7 then
 		ghost.Parent = nil
 	end
@@ -185,7 +187,7 @@ local function preview()
 	local enough = true
 	for k, n in plans.cost[plan] do
 		local have = 0
-		for i = 1, 20 do
+		for i = 1, 25 do
 			if player:GetAttribute("Slot" .. i) == k then have += player:GetAttribute("Count" .. i) or 1 end
 		end
 		if plan == 17 and workspace:GetAttribute("Core") then have = 1 end

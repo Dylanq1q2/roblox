@@ -218,7 +218,7 @@ function C.tick(n: number, dark: boolean, second: number)
 			elseif h then
 				h:TakeDamage(Combat.damage(
 					(if mob.Name == "Guardián" then 10 else 4)
-						* (if workspace:GetAttribute("Weather") == "Luna roja" then 1.5 else 1), now, guard
+						* (if workspace:GetAttribute("Weather") == "Luna roja" then 1.5 else 1) * (1-math.min(60,target:GetAttribute("Armadura") or 0)/100), now, guard
 				))
 			end
 		end

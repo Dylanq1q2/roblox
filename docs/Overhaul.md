@@ -25,3 +25,7 @@ La humedad acelera el enfriamiento nocturno. Un techo modera extremos. Descansar
 ## 7 · Ampliar materiales, consumibles y recolección regional
 
 Catálogo de 72 entradas con ID, origen, categoría, icono, uso y pila. Se prueba la distribución de materiales por 100 semillas antes del ajuste físico. Duraciones variables con comprobación temporal y de proximidad, rebrote de recursos no arbóreos y efectos de medicina y agua turbia. El equipo, la cocina, la parcela y los peces necesitan sus respectivos sistemas en las fases siguientes. Probar latencia de las pulsaciones en Studio.
+
+## 8 · Equipar prendas, ampliar mochila y transferir pilas
+
+Equipo abre un retrato del avatar, comparación de protección, siete ranuras, búsqueda y categorías. Usar equipa y pulsar la ranura devuelve la pieza. La mochila añade cinco espacios, el servidor impide retirarla con carga extra. Herramientas conservan desgaste, el suplemento de cesta gasta un uso al conseguirlo. Dar transfiere una unidad al compañero vivo más cercano a menos de diez studs. El retrato no representa aún las prendas fabricadas. Validar arrastre, filtros y mando en Studio.

@@ -89,6 +89,14 @@ function S.tick(dark: boolean)
 		p:SetAttribute("Biome",biome)
 		m = math.clamp(m-zone.fear,0,100)
 		speed *= zone.speed
+		local feet = p:GetAttribute("GearFeet")
+		if feet then speed += if feet=="Botas" then 2 else 4 end
+		local accessory = p:GetAttribute("GearAccessory")
+		local light = h.RootPart:FindFirstChild("TrailLight") :: PointLight?
+		if accessory=="Antorcha" or accessory=="Faro portátil" then
+			local lamp = light or Instance.new("PointLight",h.RootPart)
+			lamp.Name,lamp.Range,lamp.Color = "TrailLight",if accessory=="Antorcha" then 22 else 44,Color3.fromHex("FFCF80")
+		elseif light then light:Destroy() end
 		if pos.X^2+(pos.Z+200)^2<400 then h:TakeDamage(6) end
 		local weather = workspace:GetAttribute("Weather")
 		if weather=="Eclipse" then m = math.max(0,m-0.26) end
