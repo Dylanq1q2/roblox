@@ -12,6 +12,8 @@ Para acortar la prueba añade a Workspace el atributo booleano FastTest con valo
 - Verificar daño, tres reapariciones, muerte definitiva y reinicio. Completar otra ronda con victoria y comprobar que el kit se consume una vez.
 - Medir rendimiento en dispositivo real y validar audio, visibilidad nocturna, movimiento y cámara antes de considerar una beta.
 
+- En FastTest dejar vivo al Guardián al amanecer. Debe seguir persiguiendo al grupo. Activar la baliza tarde, volver al puerto, embarcar y morir una vez. Deben quedar dos vidas. Vaciar la cola durante la cuenta atrás y comprobar que la siguiente espera vuelve a diez segundos.
+
 ## Alcance
 
 Un grupo por servidor. Modelos geométricos, persecución directa sin navegación de obstáculos, piezas sencillas y cofre de una madera. La armadura solo tiene indicador. El núcleo es un recurso del grupo. Hay tres clases, una mascota y una tienda de prueba. Los precios del documento de diseño no están activos.

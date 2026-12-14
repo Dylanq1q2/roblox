@@ -32,7 +32,11 @@ local function spawnMob(name: string, pos: Vector3, color: Color3, boss: boolean
 		joint.Part0 = mob
 		joint.Part1 = eye
 	end
-	active[mob] = E.hp(boss, #players:GetPlayers())
+	local count = 0
+	for _, player in players:GetPlayers() do
+		if player:GetAttribute("Playing") then count += 1 end
+	end
+	active[mob] = E.hp(boss, count)
 	local tag = Instance.new("BillboardGui", mob)
 	tag.Size = UDim2.fromOffset(160, 28)
 	tag.StudsOffset = Vector3.new(0, mob.Size.Y / 2 + 1, 0)

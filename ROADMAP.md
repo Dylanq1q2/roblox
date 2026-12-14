@@ -1,0 +1,29 @@
+# THE WILDLANDS · Alpha 0.2 y siguientes
+
+Orden de trabajo de Dylan sobre los criterios de docs/Alpha.md y las fases de docs/GDD.md §16. «Código» indica implementación pendiente de prueba en Studio. «Prueba» indica una regla automatizada. El resto son propuestas.
+
+## 1 · Auditoría en curso
+- Código y prueba de reloj normal y acelerado. El amanecer detiene hambre y sed, el Guardián sigue activo. Simulaciones con 1 y 4, victoria, derrota, mochila llena, recetas, premios repetidos y semillas. Sin lluvia ni carrera se agota primero el agua (~417 s) y después el hambre (~556 s). Conservar tasas hasta medir rutas reales.
+- Código de limpieza de muertes, salidas durante embarque, cierre antes de guardar, filtros de acciones, descarte de destinos inválidos y ajuste de vida según participantes.
+- Siguiente comprobación en Studio según docs/Pruebas.md. Revisar aparición, reaparición, desconexiones, disputa de recursos, costes, duplicados, latencia, rendimiento y dos rondas consecutivas. Pendiente comprobar conexión del complemento y entrada táctil y mando.
+
+## 2 · Combate y supervivencia
+- Código previo de puños, animación local y aviso de impacto. Pendientes combos, esquiva con energía, bloqueo, indicadores de daño, barras, efectos, sonidos, estados, equipamiento, armaduras, herramientas, comportamiento y premios de criaturas, reanimación cooperativa.
+
+## 3 · Inventario y fabricación
+- Código previo de 20 espacios, cinco accesos por teclado, consumo, descarte, movimiento y recetas. Pendientes iconos, pilas, cantidades, rarezas, detalles, arrastre, equipamiento, ampliación, separación, orden, categorías, desbloqueos, estaciones, almacenamiento compartido y cocina.
+
+## 4 · Construcción
+- Código previo de rotación, cuadrícula, cimientos, paredes, puerta, ventana, escalera, tejado, fogata, cofre y colector. Pendientes previsualización verde y roja, encaje modular, agua y almacenamiento ampliados, reparación, demolición, piedra y cooperación.
+
+## 5 · Puerto
+- Código previo de lateral, tienda, clases, mascota, grupo, racha, ruleta y cofre. Pendientes inventario permanente, misiones diarias y semanales, tiempo de juego, animación de cofre, niveles, logros, títulos, ajustes, dificultad, resultados detallados y tutorial.
+
+## 6 · Progresión
+- Código previo de monedas, XP, perfil v1, reintentos y premios con identificador. Pendientes recuperación y pruebas de persistencia aisladas, cristales, esencias, clases desbloqueables, maestrías, mascotas, prestigio, preparación de pases y consumibles. Sin cobros, publicación ni datos reales.
+
+## 7 · Mundo tras estabilizar las mecánicas
+- Ampliar isla, relieve y costas. Montañas, volcán, cuevas, ríos, cascadas, ruinas, campamentos, aviones, cofres ocultos, bosques, cristales, biomas, animales, eventos dinámicos, exploración y distribución de recursos.
+
+## 8 · Arte y accesibilidad
+- Seguir docs/concepto.png. Modelado low poly, agua, vegetación, iluminación, atardeceres, noches, paneles oscuros redondeados, turquesa, animaciones, transiciones, música y sonidos dinámicos. Validar PC, móvil y consola.

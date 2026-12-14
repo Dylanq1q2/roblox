@@ -6,6 +6,12 @@ local Match = require("../src/shared/Match")
 local Bag = require("../src/shared/Bag")
 local Events = require("../src/shared/Events")
 local Vitals = require("../src/shared/Vitals")
+for _, pace in { 1, 5 } do
+	local dawn = 1200 / pace
+	local elapsed, second = Match.clock(dawn + 2.5, pace)
+	assert(elapsed == 1200 and second == dawn + 2)
+	assert(Match.clock(dawn - 1, pace) == 1200 - pace)
+end
 for _, count in { 1, 4 } do
 	local summoned, beacon = false, false
 	local boss = 0

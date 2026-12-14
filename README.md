@@ -1,4 +1,4 @@
-# THE WILDLANDS · Alpha 0.1
+# THE WILDLANDS · Alpha 0.2 en desarrollo · [Hoja de ruta](ROADMAP.md)
 
 Prototipo local de supervivencia cooperativa para 1–4 jugadores. [Diseño](docs/GDD.md) · [Objetivos](docs/Alpha.md) · [Arte](docs/Arte.md) · [Pruebas](docs/Pruebas.md)
 
@@ -10,7 +10,7 @@ Para actualizar el código usa Fetch origin y Pull origin en GitHub Desktop y vu
 
 ## Actualizar una copia abierta en Studio
 
-Detén la prueba y guarda aparte cualquier cambio manual. Con GitHub Desktop usa Fetch origin y Pull origin. Si descargaste un ZIP, vuelve a descargar y extraer la rama main en una carpeta nueva. Ejecuta INICIAR_JUEGO.bat desde la carpeta actualizada. El lugar anterior no se sincroniza automáticamente.
+Detén la prueba y guarda aparte cualquier cambio manual. Con GitHub Desktop usa Fetch origin y Pull origin. En esta copia Git también puedes ejecutar `git pull --ff-only`. En Antigravity abre la carpeta que contiene survival.project.json y ejecuta `rojo serve survival.project.json` en la terminal si el servidor local no está activo. En Studio abre la copia de supervivencia, Plugins → Rojo → Connect, localhost y puerto 34872. Comprueba WildlandsSurvival y revisa la lista de cambios. Edita src en Antigravity y reinicia Play para cargar los scripts. Ctrl+C detiene el servidor en su terminal. El BAT genera copias independientes. Con --build-only omite la apertura.
 
 Antes de embarcar abre Racha, Ruleta o Cofre en el lateral. Cada premio se puede reclamar una vez por día UTC y por perfil. En modo local los perfiles se reinician al parar Studio. Tienda usa monedas del juego y Robux solo muestra una vista previa.
 
@@ -40,5 +40,7 @@ rojo build lobby.project.json -o lobby.rbxlx
 rojo build survival.project.json -o survival.rbxlx
 python3 tests/place.py
 ```
+
+En Windows puedes ejecutar `.\VALIDAR.ps1` desde PowerShell con estas herramientas en PATH o en las subcarpetas luau, python y Rojo-7.5.1 de %LOCALAPPDATA%\TheWildlands.
 
 Para sincronizar cambios ejecuta `rojo serve survival.project.json` y conecta el complemento Rojo. Las compilaciones quedan fuera de Git.

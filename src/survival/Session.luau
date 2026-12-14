@@ -39,14 +39,15 @@ function S.body(p: Player): Humanoid?
 end
 
 remote.OnServerEvent:Connect(function(p, action, arg, target, rotation)
-	if not S.body(p) or not p:GetAttribute("Agua") then
+	if action ~= "Plan" and action ~= "Slot" and action ~= "Correr" then return end
+	local h = S.body(p)
+	if not h or not p:GetAttribute("Agua") then
 		return
 	end
 	if os.clock() - (last[p] or -1) < 0.12 then
 		return
 	end
 	last[p] = os.clock()
-	local h = S.body(p)
 	if h and h.RootPart and action == "Plan" then
 		build(p, h.RootPart, arg, target, rotation)
 	end

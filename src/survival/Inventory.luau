@@ -37,7 +37,7 @@ function I.use(p: Player, h: Humanoid, slot: any, target: any)
 		bag[slot], bag[target] = bag[target], item
 	elseif target == "Soltar" then
 		bag[slot] = nil
-	elseif B.food[item] then
+	elseif target == nil and B.food[item] then
 		local bonus = B.food[item]
 		p:SetAttribute("Hambre", math.min(100, p:GetAttribute("Hambre") + bonus[1]))
 		p:SetAttribute("Agua", math.min(100, p:GetAttribute("Agua") + bonus[2]))

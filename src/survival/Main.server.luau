@@ -24,19 +24,20 @@ while true do
 	lighting.FogEnd = 900
 	generateWorld()
 	local group = Port.waitGroup()
-	local connections = {}
+	local cleanups = {}
 	for _, p in group do
-		table.insert(connections, Port.deploy(p))
+		table.insert(cleanups, Port.deploy(p))
 	end
 	local matchId = game:GetService("HttpService"):GenerateGUID(false)
 	local start = workspace:GetServerTimeNow()
 	local previous = -1
+	local elapsed, second = 0, 0
 	local pace = if game:GetService("RunService"):IsStudio() and workspace:GetAttribute("FastTest") == true
 		then 5
 		else 1
 	local result: string? = nil
 	repeat
-		local elapsed = math.min(1200, math.floor((workspace:GetServerTimeNow() - start) * pace))
+		elapsed, second = Match.clock(workspace:GetServerTimeNow() - start, pace)
 		local cycle, phase, left = Rules.phase(elapsed)
 		local weather = Events.weather(workspace:GetAttribute("IslandSeed"), cycle)
 		workspace:SetAttribute("Weather", weather)
@@ -48,12 +49,12 @@ while true do
 		lighting.OutdoorAmbient = if phase == "Noche"
 			then Color3.fromRGB(66, 83, 127)
 			else Color3.fromRGB(161, 157, 150)
-		if math.floor(elapsed / pace) ~= math.floor(previous / pace) then
+		if second ~= previous then
 			if left > 0 then
 				Session.tick(phase == "Noche")
 			end
-			Creatures.tick(cycle, phase == "Noche", math.floor(elapsed / pace))
-			previous = elapsed
+			Creatures.tick(cycle, phase == "Noche", second)
+			previous = second
 		end
 		local alive = 0
 		for _, p in group do
@@ -62,10 +63,12 @@ while true do
 			end
 		end
 		result = Match.result(alive, left == 0, workspace:GetAttribute("Beacon"))
-		task.wait(0.25)
+		if not result then
+			task.wait(0.25)
+		end
 	until result
-	for _, connection in connections do
-		connection:Disconnect()
+	for _, cleanup in cleanups do
+		cleanup()
 	end
 	for _, p in group do
 		if not p.Parent then
@@ -77,18 +80,26 @@ while true do
 		p:SetAttribute("Correr", false)
 		require(script.Parent.Inventory).reset(p)
 		p:SetAttribute("Result", outcome)
+	end
+	local anger = workspace:GetAttribute("Hostility")
+	Creatures.clear()
+	workspace.Isla:Destroy()
+	for _, p in group do
+		if not p.Parent then
+			continue
+		end
 		Progress.finish(
 			p,
 			matchId,
-			outcome == "Victoria",
-			math.floor(previous / 240),
-			workspace:GetAttribute("Hostility")
+			p:GetAttribute("Result") == "Victoria",
+			math.floor(elapsed / Rules.period),
+			anger
 		)
 		p:SetAttribute("Buying", false)
 		task.spawn(function()
-			p:LoadCharacterAsync()
+			if p.Parent then
+				p:LoadCharacterAsync()
+			end
 		end)
 	end
-	Creatures.clear()
-	workspace.Isla:Destroy()
 end

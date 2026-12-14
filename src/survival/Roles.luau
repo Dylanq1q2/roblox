@@ -7,6 +7,7 @@ local function near(p: Player): BasePart?
 	return if h and h.Health > 0 then h.RootPart else nil
 end
 remote.OnServerEvent:Connect(function(p, action)
+	if action ~= "Skill" and action ~= "Role" and action ~= "Pet" then return end
 	local root = near(p)
 	if not root or not p:GetAttribute("Ready") then
 		return

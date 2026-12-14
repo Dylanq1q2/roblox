@@ -28,6 +28,7 @@ if errorlevel 1 goto failed
 if not exist "%PLACE%" goto failed
 echo [3/3] Si Studio no se abre, pulsa Ctrl+O en Studio y elige:
 echo "%CD%\%PLACE%"
+if /i "%~1"=="--build-only" exit /b 0
 start "" "%CD%\%PLACE%"
 pause
 popd

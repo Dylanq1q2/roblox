@@ -29,6 +29,7 @@ prompt.ActionText = "Embarcar"
 prompt.ObjectText = "Expedición · 1 a 4"
 prompt.RequiresLineOfSight = false
 prompt.MaxActivationDistance = 18
+prompt.Enabled = false
 local P = {}
 local queue: { Player } = {}
 local function enter(p: Player)
@@ -57,9 +58,19 @@ function P.waitGroup(): { Player }
 	repeat
 		task.wait(0.3)
 	until #queue > 0
-	for i = 10, 1, -1 do
-		workspace:SetAttribute("Boarding", i)
-		task.wait(1)
+	while true do
+		for i = 10, 1, -1 do
+			workspace:SetAttribute("Boarding", i)
+			task.wait(1)
+			if #queue == 0 then
+				break
+			end
+		end
+		if #queue > 0 then
+			break
+		end
+		workspace:SetAttribute("Boarding", nil)
+		repeat task.wait(0.3) until #queue > 0
 	end
 	prompt.Enabled = false
 	workspace:SetAttribute("Boarding", nil)
@@ -74,15 +85,19 @@ function P.deploy(p: Player)
 	p:SetAttribute("Lives", 3)
 	p:SetAttribute("Aviso", "Sobrevive y activa la baliza")
 	Session.start(p)
+	local active = true
+	local death: RBXScriptConnection? = nil
 	local function move(character: Model)
-		local h = character:WaitForChild("Humanoid") :: Humanoid
-		character:WaitForChild("HumanoidRootPart")
-		if not p:GetAttribute("Playing") then
+		local h = character:WaitForChild("Humanoid", 10)
+		local root = character:WaitForChild("HumanoidRootPart", 10)
+		if not active or not p.Parent or p.Character ~= character or not p:GetAttribute("Playing")
+			or not root or not h or not h:IsA("Humanoid") or h.Health <= 0 then
 			return
 		end
 		character:PivotTo(CFrame.new(0, 5, 0))
-		h.Died:Once(function()
-			if not p:GetAttribute("Playing") then
+		if death then death:Disconnect() end
+		death = h.Died:Once(function()
+			if not active or p.Character ~= character or not p:GetAttribute("Playing") then
 				return
 			end
 			local lives = p:GetAttribute("Lives")
@@ -99,6 +114,10 @@ function P.deploy(p: Player)
 	if p.Character then
 		task.spawn(move, p.Character)
 	end
-	return connection
+	return function()
+		active = false
+		connection:Disconnect()
+		if death then death:Disconnect() end
+	end
 end
 return P
