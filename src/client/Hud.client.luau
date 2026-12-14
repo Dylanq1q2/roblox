@@ -188,6 +188,7 @@ port.Position = UDim2.new(0.5, -182, 0, 6)
 local objective = button(ui, "", 0, 0, 352, function() end)
 objective.Position = UDim2.new(0.5, -176, 1, -42)
 local score = button(ui, "", 0, 42, 320, function() end)
+score.TextScaled = true
 score.Position = UDim2.new(0.5, -160, 0, 42)
 local roleButton = button(ui, "", 0, 80, 190, function()
 	action:FireServer(if player:GetAttribute("Playing") then "Skill" else "Role")
@@ -333,7 +334,7 @@ local function close()
 end
 button(popup, "×", 296, 10, 42, close)
 local claim = button(popup, "", 12, 216, 326, function()
-	if not busy and tab ~= "Premium" then
+	if not busy and tab ~= "Premium" and tab ~= "Guide" then
 		action:FireServer(tab)
 	end
 end)
@@ -365,15 +366,31 @@ action.OnClientEvent:Connect(function(event, key, text, index)
 		busy = false
 	end
 	if tab == key then
+		if key == "Chest" and string.sub(text, 1, 1) == "+" then
+			result.TextTransparency = 1
+			result.Rotation = -8
+			game:GetService("TweenService"):Create(result, TweenInfo.new(0.5, Enum.EasingStyle.Back),
+				{ TextTransparency = 0, Rotation = 0 }):Play()
+		end
 		result.Text = text
 	end
 end)
+local info = button(ui, "Guía", 0, 0, 190, function()
+	tab = "Guide"
+	result.Text = ""
+	popup.Visible = true
+end)
+titles.Guide = "Expedición"
 local function lobby(playing: boolean)
 	local waiting = player:GetAttribute("Queued")
 	if playing or waiting then
 		close()
 	end
 	local open = popup.Visible
+	info.Visible = not playing and not waiting and not open
+	info.Position = if ui.Size.X.Offset < 510 then UDim2.fromOffset(128, 156) else UDim2.new(0.5, -95, 0, 156)
+	local nights = player:GetAttribute("LastNights")
+	info.Text = if nights then "Resultados y guía" else "Cómo jugar"
 	rail.Visible = not playing and not waiting and not open
 	if playing then
 		return
@@ -395,12 +412,15 @@ local function lobby(playing: boolean)
 	pointer.Visible = rolling
 	title.Text = titles[tab] .. "   ·   " .. (player:GetAttribute("Coins") or 0) .. " monedas"
 	detail.Size = UDim2.fromOffset(326, if rolling then 40 else 128)
+	descriptions.Guide = (if nights then string.format("%s · %d noches · %d%% de hostilidad\n",
+		player:GetAttribute("Result") or "Expedición", nights, player:GetAttribute("LastAnger") or 0) else "")
+		.. "Elige clase y embarca en el mostrador verde.\nRecoge cocos y mangos. Abre la mochila para comer o fabricar.\nVence al Guardián y construye la baliza para escapar al amanecer de la quinta noche."
 	detail.Text = descriptions[tab]
 		.. (if tab == "Daily" then "\n\nRacha registrada · " .. (player:GetAttribute("Streak") or 0) else "")
 	result.Position = UDim2.fromOffset(12, if rolling then 188 else 172)
 	result.Size = UDim2.fromOffset(326, 26)
 	local used = (player:GetAttribute(tab .. "Day") or -1) >= day
-	claim.Visible = tab ~= "Premium"
+	claim.Visible = tab ~= "Premium" and tab ~= "Guide"
 	claim.Text = if busy or player:GetAttribute("Buying")
 		then "Un momento…"
 		elseif tab == "Supply" then (if player:GetAttribute("Supply")
@@ -437,7 +457,8 @@ while task.wait(0.2) do
 	port.Visible = not playing
 	score.Visible = not playing
 	score.Text = string.format(
-		"%d monedas · %d XP · %d victorias · récord %d",
+		"Nv. %d · %d monedas · %d XP · %d victorias · récord %d",
+		profile.level(player:GetAttribute("XP") or 0),
 		player:GetAttribute("Coins") or 0,
 		player:GetAttribute("XP") or 0,
 		player:GetAttribute("Wins") or 0,

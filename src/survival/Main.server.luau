@@ -80,6 +80,8 @@ while true do
 		p:SetAttribute("Correr", false)
 		require(script.Parent.Inventory).reset(p)
 		p:SetAttribute("Result", outcome)
+		p:SetAttribute("LastNights", math.floor(elapsed / Rules.period))
+		p:SetAttribute("LastAnger", workspace:GetAttribute("Hostility"))
 	end
 	local anger = workspace:GetAttribute("Hostility")
 	Creatures.clear()

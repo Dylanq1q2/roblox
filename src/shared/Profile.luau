@@ -10,6 +10,9 @@ export type Data = {
 	best: number,
 	recent: { string },
 }
+function P.level(xp: number): number
+	return math.clamp(1 + math.floor(xp / 200), 1, 100)
+end
 function P.new(): Data
 	return { version = 1, coins = 0, xp = 0, wins = 0, best = 0, recent = {} }
 end

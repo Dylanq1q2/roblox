@@ -26,4 +26,4 @@ La persistencia opcional requiere una experiencia de prueba separada con acceso 
 
 ## Interacciones del puerto y combate
 
-Antes de embarcar, reclamar racha, girar una vez y abrir el cofre. Comprobar el saldo y repetir para verificar que cada recompensa se acredita una vez. Comprar el kit y verificar que no hay cobros en Robux. Tras embarcar, probar clic izquierdo, F, R2 y el botón Puños contra una criatura cercana. Verificar que la mochila bloquea el ataque, que una pared impide acertar y que el equipo recibe un único núcleo al vencer al Guardián.
+Abrir Cómo jugar y cerrarlo. Tras la partida revisar noches y hostilidad en Resultados y guía. Antes de embarcar, reclamar racha, girar una vez y abrir el cofre. Comprobar el saldo y repetir para verificar que cada recompensa se acredita una vez. Comprar el kit y verificar que no hay cobros en Robux. Tras embarcar, probar clic izquierdo, F, R2 y el botón Puños contra una criatura cercana. Verificar que la mochila bloquea el ataque, que una pared impide acertar y que el equipo recibe un único núcleo al vencer al Guardián.
