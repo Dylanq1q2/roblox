@@ -6,6 +6,12 @@ if workspace:GetAttribute("TestPersistence") == true and game.GameId ~= 0 then
 	store = game:GetService("DataStoreService"):GetDataStore("Wildlands_Test_v1")
 end
 local G = {}
+local persisted: { [number]: boolean } = {}
+local function checked(userId: number, old: any): P.Data
+	if old == nil and not persisted[userId] then return P.new() end
+	assert(P.valid(old), "Perfil ausente o incompatible")
+	return old
+end
 local function show(p: Player, data: P.Data)
 	memory[p.UserId] = data
 	p:SetAttribute("Coins", data.coins)
@@ -34,11 +40,16 @@ function G.load(p: Player)
 		local ok, saved = retry(function()
 			return db:GetAsync(tostring(p.UserId))
 		end)
-		if not ok or (saved ~= nil and saved.version ~= 1) then
+		if not ok or (saved ~= nil and not P.valid(saved)) then
 			p:SetAttribute("Result", "Error de lectura")
 			return
 		end
+		if saved == nil and persisted[p.UserId] then
+			p:SetAttribute("Result", "Perfil no disponible")
+			return
+		end
 		if saved then
+			persisted[p.UserId] = true
 			data = saved
 		end
 	end
@@ -51,17 +62,18 @@ function G.finish(p: Player, id: string, won: boolean, nights: number, anger: nu
 		return
 	end
 	local function apply(old: P.Data?): P.Data
-		return P.award(old or P.new(), id, won, nights, anger)
+		return P.award(checked(p.UserId, old), id, won, nights, anger)
 	end
 	local db = store
 	if db then
 		local ok, saved = retry(function()
 			return db:UpdateAsync(tostring(p.UserId), apply)
 		end)
-		if not ok then
+		if not ok or not P.valid(saved) then
 			p:SetAttribute("Result", "Error al guardar")
 			return
 		end
+		persisted[p.UserId] = true
 		show(p, saved)
 	else
 		show(p, apply(data))
@@ -117,15 +129,16 @@ remote.OnServerEvent:Connect(function(p, kind)
 	if db then
 		local ok, saved = retry(function()
 			return db:UpdateAsync(tostring(p.UserId), function(old)
-				before = old or P.new()
+				before = checked(p.UserId, old)
 				return apply(before)
 			end)
 		end)
-		if not ok then
+		if not ok or not P.valid(saved) then
 			p:SetAttribute("Buying", false)
 			remote:FireClient(p, "Reward", kind, "Error al guardar. Inténtalo otra vez.", 0)
 			return
 		end
+		persisted[p.UserId] = true
 		updated = saved
 	end
 	show(p, updated)

@@ -10,6 +10,34 @@ export type Data = {
 	best: number,
 	recent: { string },
 }
+local function natural(n: any): boolean
+	return type(n) == "number" and n >= 0 and n % 1 == 0 and n <= 9007199254740991
+end
+
+function P.valid(value: any): boolean
+	if type(value) ~= "table" or value.version ~= 1 or type(value.recent) ~= "table" then return false end
+	for _, key in { "coins", "xp", "wins", "best" } do
+		if not natural(value[key]) then return false end
+	end
+	if value.streak ~= nil and not natural(value.streak) then return false end
+	if value.days ~= nil then
+		if type(value.days) ~= "table" then return false end
+		for key, day in value.days do
+			if key ~= "Daily" and key ~= "Chest" and key ~= "Spin" then return false end
+			if not natural(day) then return false end
+		end
+	end
+	local count = 0
+	for key, id in value.recent do
+		if not natural(key) or key < 1 or key > 64 or type(id) ~= "string" or id == "" then return false end
+		count += 1
+	end
+	for i = 1, count do
+		if value.recent[i] == nil then return false end
+	end
+	return true
+end
+
 function P.level(xp: number): number
 	return math.clamp(1 + math.floor(xp / 200), 1, 100)
 end

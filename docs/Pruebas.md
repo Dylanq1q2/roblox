@@ -22,7 +22,7 @@ Para acortar la prueba añade a Workspace el atributo booleano FastTest con valo
 
 Un grupo por servidor. Modelos geométricos, persecución directa sin navegación de obstáculos, piezas sencillas y cofre de una madera. La armadura solo tiene indicador. El núcleo es un recurso del grupo. Hay tres clases, una mascota y una tienda de prueba. Los precios del documento de diseño no están activos.
 
-La persistencia opcional requiere una experiencia de prueba separada con acceso a DataStore y el atributo TestPersistence activado. El almacén Wildlands_Test_v1 es experimental. No usar con datos de producción. Quedan fuera del prototipo la publicación, los cobros, el emparejamiento entre servidores y las funciones de progresión avanzada.
+La persistencia opcional requiere una experiencia de prueba separada con acceso a DataStore y el atributo TestPersistence activado. El almacén Wildlands_Test_v1 es experimental. No usar con datos de producción. En el entorno aislado probar lectura fallida, versión desconocida y desaparición de un registro tras leerlo. Verificar que se rechazan las escrituras sin sustituir el registro por valores iniciales. Quedan fuera del prototipo la publicación, los cobros, el emparejamiento entre servidores y las funciones de progresión avanzada.
 
 ## Interacciones del puerto y combate
 

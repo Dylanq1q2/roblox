@@ -20,7 +20,7 @@ Orden de trabajo de Dylan sobre los criterios de docs/Alpha.md y las fases de do
 - Código previo de lateral, tienda, clases, mascota, grupo, racha, ruleta y cofre. Código de guía, resultados, aparición animada del premio y nivel provisional cada 200 XP hasta 100 con prueba de límites. Pendientes inventario permanente, misiones diarias y semanales, tiempo de juego, animación de apertura de cofre, logros, títulos, ajustes, dificultad y tutorial interactivo.
 
 ## 6 · Progresión
-- Código previo de monedas, XP, perfil v1, reintentos y premios con identificador. Pendientes recuperación y pruebas de persistencia aisladas, cristales, esencias, clases desbloqueables, maestrías, mascotas, prestigio, preparación de pases y consumibles. Sin cobros, publicación ni datos reales.
+- Código previo de monedas, XP, perfil v1, reintentos y premios con identificador. Código y pruebas de validación de versión, saldos, días e historial de 64 operaciones. Se rechazan registros incompatibles y desaparición de un perfil ya observado en este servidor. Pendientes recuperación y pruebas de persistencia aisladas, cristales, esencias, clases desbloqueables, maestrías, mascotas, prestigio, preparación de pases y consumibles. Sin cobros, publicación ni datos reales.
 
 ## 7 · Mundo tras estabilizar las mecánicas
 - Ampliar isla, relieve y costas. Montañas, volcán, cuevas, ríos, cascadas, ruinas, campamentos, aviones, cofres ocultos, bosques, cristales, biomas, animales, eventos dinámicos, exploración y distribución de recursos.
