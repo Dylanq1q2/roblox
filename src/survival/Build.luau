@@ -75,7 +75,7 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any)
 		* CFrame.Angles(if i == 12 then math.rad(26) else 0, 0, 0)
 	part.Material = Enum.Material.WoodPlanks
 	part.Color = Color3.fromRGB(151, 97, 54)
-	part.Parent = workspace.Isla
+	part.Parent = workspace.Isla.Structures
 	if i ~= 17 then
 		local remove = Instance.new("ProximityPrompt")
 		remove.ActionText = "Desmontar"

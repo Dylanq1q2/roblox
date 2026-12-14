@@ -158,6 +158,7 @@ return function()
 	local world = Instance.new("Folder")
 	world.Name = "Isla"
 	world.Parent = workspace
+	Instance.new("Folder",world).Name = "Structures"
 	local count = 0
 	local seen: {[string]: boolean} = {}
 	for _, cell in tiles do

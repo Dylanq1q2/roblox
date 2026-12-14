@@ -29,6 +29,9 @@ function S.start(p: Player)
 	for _, k in { "Hambre", "Agua", "Energia", "Cordura" } do
 		p:SetAttribute(k, 100)
 	end
+	p:SetAttribute("Temperature",26)
+	p:SetAttribute("Moisture",0)
+	p:SetAttribute("Condition","Estable")
 	p:SetAttribute("Armadura", 0)
 	p:SetAttribute("Correr", false)
 end
@@ -91,6 +94,27 @@ function S.tick(dark: boolean)
 		if weather=="Eclipse" then m = math.max(0,m-0.26) end
 		if weather=="Viento" and moving then e = math.max(0,e-2) end
 		if weather=="Erupción" and biome=="Volcán" then w = math.max(0,w-0.48) end
+		local fire,roof = false,false
+		for _,part in workspace.Isla.Structures:GetChildren() do
+			if not part:IsA("BasePart") then continue end
+			local diff = part.Position-pos
+			if part.Name=="Fogata" and diff.Magnitude<13 then fire = true end
+			if part.Name=="Tejado" and diff.Y>0 and diff.Y<12 and math.max(math.abs(diff.X),math.abs(diff.Z))<4 then roof = true end
+		end
+		local temp,wet = V.exposure(p:GetAttribute("Temperature"),p:GetAttribute("Moisture"),zone.heat,
+			Events.wet(weather) or h:GetState()==Enum.HumanoidStateType.Swimming,dark,fire,roof)
+		local state = V.warning(f,w,e,temp)
+		if temp<13 then speed *= 0.84 e = math.max(0,e-3) end
+		if temp>37 then w = math.max(0,w-0.32) end
+		if state=="Saciado" and not moving then e = math.min(100,e+3) end
+		if fire and not moving then
+			m = math.min(100,m+1.4)
+			h.Health = math.min(h.MaxHealth,h.Health+0.65)
+			state = "Descanso"
+		end
+		p:SetAttribute("Temperature",temp)
+		p:SetAttribute("Moisture",wet)
+		p:SetAttribute("Condition",state)
 		if Events.wet(weather) then
 			w = math.min(100, w + 0.45)
 		end

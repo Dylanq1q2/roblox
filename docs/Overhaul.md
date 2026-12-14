@@ -17,3 +17,7 @@ Generadores Luau propios para palmas curvas, árboles de selva, toldos, fruta, b
 ## 5 · Transiciones de luz y once estados del cielo
 
 La semilla selecciona cinco estados sin repetición por ronda. Lluvia y tormenta aceleran el colector. Viento resta energía al moverse, eclipse afecta cordura y erupción eleva hostilidad y sed en el volcán. Meteoritos deja cristal y Renacimiento restaura nodos. La niebla depende de la zona y hostilidad. Falta validar atmósfera y efectos en dispositivos y representar lluvia visible.
+
+## 6 · Conectar lluvia, refugio, descanso y temperatura
+
+La humedad acelera el enfriamiento nocturno. Un techo modera extremos. Descansar junto a fuego devuelve vida y cordura. La fatiga y la sed se anticipan en el HUD. Tasas propuestas en reposo de 0,14 de hambre y 0,20 de agua por segundo. El clima usa una carpeta de estructuras para no recorrer el bosque por jugador. Falta validar balance y mobiliario.

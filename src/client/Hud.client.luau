@@ -60,6 +60,9 @@ local function button(parent: Instance, label: string, x: number, y: number, w: 
 end
 local hud = panel(ui, 8, 6, 186, 184)
 Style.card(hud)
+local condition = button(hud,"",0,188,186,function() end)
+condition.Selectable = false
+condition.TextSize = 11
 local bars: { [string]: Frame } = {}
 local labels: { [string]: TextLabel } = {}
 for i, k in { "Salud", "Hambre", "Agua", "Energia", "Cordura", "Armadura" } do
@@ -651,6 +654,8 @@ while task.wait(0.2) do
 		labels[k].TextColor3 = Color3.fromHex(if k ~= "Armadura" and value < 20 then "FFAB98" else "FFF4D9")
 		labels[k].Text = (if k == "Energia" then "Energía" else k) .. "  " .. math.ceil(value)
 	end
+	condition.Text = string.format("%d°C · %d%% · %s",player:GetAttribute("Temperature") or 26,
+		player:GetAttribute("Moisture") or 0, player:GetAttribute("Condition") or "")
 	local running = playing and player:GetAttribute("Correr")
 	sprint.Text = if running then "Caminar" else "Correr"
 	local camera = workspace.CurrentCamera
