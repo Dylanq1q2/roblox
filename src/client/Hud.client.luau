@@ -612,17 +612,19 @@ while task.wait(0.2) do
 		)
 	lobby(playing)
 	local anger = workspace:GetAttribute("Hostility") or 0
-	status.Text = (workspace:GetAttribute("Weather") or "") .. " · " .. rules.hostility(anger) .. " " .. anger .. "%"
+	status.TextSize = 12
+	status.Text = (player:GetAttribute("Biome") or "") .. " · " .. rules.hostility(anger) .. " " .. anger .. "%"
+	clock.TextSize = 12
 	Style.fill(xpBar, profile.progress(player:GetAttribute("XP") or 0))
 	Style.fill(hostilityBar, anger / 100)
 	feedback(playing and not menu.Visible)
 	local left = workspace:GetAttribute("SecondsLeft") or 0
 	clock.Text = string.format(
-		"%s %d   %02d:%02d",
+		"%s %d   %02d:%02d  ·  %s",
 		workspace:GetAttribute("Phase") or "",
 		workspace:GetAttribute("Cycle") or 1,
 		math.floor(left / 60),
-		left % 60
+		left % 60, workspace:GetAttribute("Weather") or ""
 	)
 	for i, b in slots do
 		local item = player:GetAttribute("Slot" .. i)

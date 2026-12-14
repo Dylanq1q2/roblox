@@ -5,3 +5,7 @@
 Radio de referencia de 326 studs frente a 176. El campo continuo mezcla ruido, costa polar, caminos, cuenca y tres islotes. Una galería horizontal entra por el este de las montañas. La zona de partida reserva el volumen x y z entre −448 y 448, y vertical entre −32 y 160. No colocar terreno manual en esa región. El puerto está en z 568. El generador escribe 49 regiones de vóxeles de cuatro studs y publica MapProgress y TerrainMs. Se limpia su región al terminar. [Terrain de Roblox](https://create.roblox.com/docs/reference/engine/classes/Terrain).
 
 Las pruebas verifican 100 semillas, conectividad cardinal de muestras en seco con desnivel máximo de 12 cada 16 studs, existencia de la cavidad, altura de volcán y claro. La colocación comprueba centro y esquinas. Pendiente comprobar superficies interpoladas, orientación, acceso real a la cueva, aguas y rendimiento en Studio. El muestreo no prueba navegación del avatar.
+
+## 3 · Diferenciar ocho zonas y abrir el santuario cooperativo
+
+El pantano ralentiza, la corrupción y la galería consumen cordura y el cráter daña. Al suroeste, activar I, II y III abre un alijo y reduce la hostilidad una sola vez. Un error la eleva. Hay alijos de costa y cueva, una cascada decorativa y un volcán humeante. Se prueban las zonas y la secuencia, quedan por jugar los recorridos y ajustar modelos y recompensas.

@@ -191,5 +191,7 @@ return function()
 		count += 1
 		if count % 32 == 0 then task.wait() end
 	end
+	workspace:SetAttribute("Sanctuary",false)
+	require(script.Parent.Landmarks)(world)
 	workspace:SetAttribute("MapProgress",100)
 end

@@ -4,6 +4,8 @@ local build = require(script.Parent.Build)
 local Inventory = require(script.Parent.Inventory)
 local Players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
+local Island = require(storage.Shared.Island)
+local Zones = require(storage.Shared.Zones)
 local V = require(storage.Shared.Vitals)
 local remote = Instance.new("RemoteEvent")
 remote.Name = "Action"
@@ -77,6 +79,13 @@ function S.tick(dark: boolean)
 			moving and p:GetAttribute("Correr"),
 			dark
 		)
+		local pos = h.RootPart.Position
+		local biome = Island.zone(workspace:GetAttribute("IslandSeed"),pos.X,pos.Y,pos.Z)
+		local zone = Zones.list[biome]
+		p:SetAttribute("Biome",biome)
+		m = math.clamp(m-zone.fear,0,100)
+		speed *= zone.speed
+		if pos.X^2+(pos.Z+200)^2<400 then h:TakeDamage(6) end
 		local weather = workspace:GetAttribute("Weather")
 		if weather == "Lluvia" then
 			w = math.min(100, w + 0.45)
