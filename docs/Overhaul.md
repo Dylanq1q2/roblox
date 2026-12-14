@@ -33,3 +33,7 @@ Equipo abre un retrato del avatar, comparación de protección, siete ranuras, b
 ## 9 · Conectar 43 recetas, diez estaciones y seis niveles
 
 Recetas y Construir abren listas desplazables. Las flechas se conservan. Se fabrican lotes de una a cinco unidades en serie, comprobando personaje, estación a 16 studs, coste y capacidad al terminar cada unidad. Cada tecnología exige la anterior por materiales o estación. El grafo se comprueba desde las fuentes de los objetos. El nodo eléctrico da acceso a circuitos y baterías, no existe red automática de producción. Validar ritmo de recetas y estaciones en partida.
+
+## 10 · Apoyos de construcción, refuerzo y cofres compartidos
+
+Tejados sobre pared, ventana, puerta o pilar. Los pisos superiores se apoyan en tejados. No se permite quitar soportes con piezas encima ni desmontar un cofre con contenido. El cofre ofrece 20 huecos y transferencias unitarias. Añadidos cama, luz y refuerzo con piedra. Pendiente comprobar solapamientos, especialmente la vista previa y las escaleras. El mantenimiento necesita todavía desgaste ambiental.

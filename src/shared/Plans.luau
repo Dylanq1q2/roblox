@@ -128,6 +128,15 @@ end
 function P.batch(n: any): boolean
 	return type(n)=="number" and n%1==0 and n>=1 and n<=5
 end
+function P.stack(i: number,base: string,top: number): number?
+	if not P.build(i) or i==8 or i==17 then return nil end
+	if i==13 then
+		if base=="Pared" or base=="Pilar" or base=="Puerta" or base=="Ventana" then return top end
+		return nil
+	end
+	if base=="Cimiento" or base=="Tejado" then return top end
+	return nil
+end
 function P.support(x: number,z: number, probe: (number,number)->number?): number?
 	local center = probe(x,z)
 	if not center or center < 1 then return nil end

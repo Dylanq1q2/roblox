@@ -225,13 +225,19 @@ local function preview()
 		end
 		local x,z = ghost.Position.X,ghost.Position.Z
 		surface.FilterDescendantsInstances = { island, workspace.Terrain }
-		local height = plans.support(x,z,function(px,pz)
+		local center = workspace:Raycast(Vector3.new(x,root.Position.Y+12,z),-Vector3.yAxis*32,surface)
+		local height: number? = nil
+		if center and center.Instance:GetAttribute("Structure") then
+			height = plans.stack(plan,center.Instance.Name,center.Position.Y)
+		elseif plan~=13 then
+			height = plans.support(x,z,function(px,pz)
 			local hit = workspace:Raycast(Vector3.new(px,root.Position.Y+12,pz),-Vector3.yAxis*32,surface)
 			if not hit or hit.Instance ~= workspace.Terrain or hit.Material == Enum.Material.Water then return nil end
 			return hit.Position.Y
-		end)
+			end)
+		end
 		local at = Vector3.new(x,height or root.Position.Y-3,z)
-		ghost.CFrame += Vector3.yAxis * at.Y
+		ghost.CFrame += Vector3.yAxis * (at.Y-(if plan==13 then d[4]-d[2]/2 else 0))
 		local ground = height ~= nil and x*x+z*z>=144
 		local free = plan ~= 17 or not workspace:GetAttribute("Beacon")
 		local allowed = enough and plans.canPlace(at.Magnitude, (at - root.Position).Magnitude, ground, free)

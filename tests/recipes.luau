@@ -7,6 +7,8 @@ local used: {[string]: boolean} = {}
 for _,name in B.items do
 	if items[name].source~="Fabricación" then reached[name]=true end
 end
+assert(P.stack(13,"Pared",19)==19 and P.stack(9,"Tejado",20)==20)
+assert(not P.stack(13,"Cofre",1) and not P.stack(17,"Tejado",0))
 local recipes = 0
 for i,name in P.names do
 	if P.build(i) then assert(P.shape[i-7]) else
