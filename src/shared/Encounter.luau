@@ -6,4 +6,7 @@ end
 function E.awake(night: number, dark: boolean, anger: number): boolean
 	return (night >= 5 and dark) or anger > 80
 end
+function E.inReach(distance: number, facing: number, boss: boolean): boolean
+	return distance <= (if boss then 10 else 8) and (distance <= 3 or facing >= 0.25)
+end
 return E

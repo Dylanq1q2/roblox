@@ -42,3 +42,5 @@ for _, size in { { 320, 560 }, { 667, 300 }, { 1024, 768 }, { 390, 844 }, { 600,
 	assert(384 * scale <= size[1] + 0.01 and 348 * scale <= size[2] + 0.01)
 end
 print("Reglas del prototipo y dimensiones verificadas")
+assert(E.inReach(6, 1, false) and not E.inReach(6, -1, false))
+assert(not E.inReach(9, 1, false) and E.inReach(9, 1, true))

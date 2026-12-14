@@ -216,6 +216,47 @@ local function updateRole(playing: boolean)
 		end
 	end
 end
+local lastPunch = -1
+local function punch()
+	if menu.Visible or not player:GetAttribute("Playing") or os.clock() - lastPunch < 0.44 then
+		return
+	end
+	lastPunch = os.clock()
+	action:FireServer("Punch")
+	local char = player.Character
+	local arm = char and (char:FindFirstChild("RightUpperArm") or char:FindFirstChild("Right Arm"))
+	local torso = char and char:FindFirstChild("Torso")
+	local joint = (arm and arm:FindFirstChild("RightShoulder")) or (torso and torso:FindFirstChild("Right Shoulder"))
+	if joint and joint:IsA("Motor6D") then
+		local rest = joint.C0
+		local tween = game:GetService("TweenService")
+		local pose = rest * CFrame.Angles(if torso then 0 else math.rad(90), 0, if torso then math.rad(90) else 0)
+		tween
+			:Create(joint, TweenInfo.new(0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, true), { C0 = pose })
+			:Play()
+	end
+end
+local attack = button(ui, "Puños", 0, 46, 104, punch)
+attack.Position = UDim2.new(1, -112, 0, 46)
+game:GetService("UserInputService").InputBegan:Connect(function(input, used)
+	if
+		not used
+		and (
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.KeyCode == Enum.KeyCode.F
+			or input.KeyCode == Enum.KeyCode.ButtonR2
+		)
+	then
+		punch()
+	end
+end)
+local hitUntil = 0
+action.OnClientEvent:Connect(function(event, name, hp)
+	if event == "Hit" then
+		hitUntil = os.clock() + 0.8
+		attack.Text = if hp == 0 then "¡Vencido!" else "−1 · " .. hp .. " HP"
+	end
+end)
 local supply = button(ui, "", 0, 156, 244, function()
 	action:FireServer("Supply")
 end)
@@ -240,7 +281,7 @@ while task.wait(0.2) do
 			if workspace:GetAttribute("Beacon")
 				then "Baliza activa · espera al amanecer"
 				elseif workspace:GetAttribute("Core") then "Construye la baliza desde la mochila"
-				else "Repele al Guardián en la noche 5"
+				else "Vence al Guardián en la noche 5"
 		)
 	supply.Visible = not playing
 	supply.Text = if player:GetAttribute("Supply") then "Kit listo" else "Agua y vendaje · 20 monedas"
@@ -255,6 +296,11 @@ while task.wait(0.2) do
 	)
 	hud.Visible = playing and not menu.Visible
 	toggle.Visible = playing
+	attack.Visible = playing and not menu.Visible
+	attack.Position = if narrow then UDim2.new(1, -112, 0, 156) else UDim2.new(1, -112, 0, 46)
+	if os.clock() > hitUntil then
+		attack.Text = if os.clock() - lastPunch < 0.44 then "…" else "Puños"
+	end
 	clock.Visible = playing and not menu.Visible
 	status.Visible = playing and not menu.Visible
 	if not playing then

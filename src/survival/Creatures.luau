@@ -33,31 +33,68 @@ local function spawnMob(name: string, pos: Vector3, color: Color3, boss: boolean
 		joint.Part1 = eye
 	end
 	active[mob] = E.hp(boss, #players:GetPlayers())
-	local prompt = Instance.new("ProximityPrompt", mob)
-	prompt.ActionText = "Repeler"
-	prompt.ObjectText = name .. " · " .. active[mob]
-	prompt.RequiresLineOfSight = false
-	prompt.MaxActivationDistance = 16
-	prompt.Triggered:Connect(function(p)
-		local h = S.body(p)
-		if not active[mob] or not h or not h.RootPart or (mob.Position - h.RootPart.Position).Magnitude > 16 then
-			return
-		end
-		if os.clock() < (cooldown[p] or 0) then
-			return
-		end
-		cooldown[p] = os.clock() + 0.45
-		active[mob] -= 1
-		prompt.ObjectText = name .. " · " .. active[mob]
-		if active[mob] <= 0 then
-			active[mob] = nil
-			mob:Destroy()
-			if boss then
-				workspace:SetAttribute("Core", true)
-			end
-		end
-	end)
+	local tag = Instance.new("BillboardGui", mob)
+	tag.Size = UDim2.fromOffset(160, 28)
+	tag.StudsOffset = Vector3.new(0, mob.Size.Y / 2 + 1, 0)
+	tag.MaxDistance = 45
+	local label = Instance.new("TextLabel", tag)
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 0.25
+	label.BackgroundColor3 = Color3.fromRGB(28, 19, 32)
+	label.TextColor3 = Color3.fromRGB(255, 215, 179)
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 14
+	local function refresh()
+		label.Text = name .. "  •  " .. active[mob] .. " HP"
+	end
+	mob:GetAttributeChangedSignal("HP"):Connect(refresh)
+	refresh()
 end
+
+local remote = game:GetService("ReplicatedStorage"):WaitForChild("Action") :: RemoteEvent
+remote.OnServerEvent:Connect(function(p, action)
+	if action ~= "Punch" or os.clock() < (cooldown[p] or 0) then
+		return
+	end
+	local h = S.body(p)
+	if not h or not h.RootPart then
+		return
+	end
+	local root = h.RootPart
+	cooldown[p] = os.clock() + 0.42
+	local closest = math.huge
+	local target: Part? = nil
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { h.Parent :: Instance }
+	params.RespectCanCollide = true
+	for mob in active do
+		local delta = mob.Position - root.Position
+		local distance = delta.Magnitude
+		if
+			distance < closest
+			and E.inReach(distance, root.CFrame.LookVector:Dot(delta.Unit), mob.Name == "Guardián")
+			and not workspace:Raycast(root.Position, delta, params)
+		then
+			target = mob
+			closest = distance
+		end
+	end
+	if not target then
+		return
+	end
+	active[target] -= 1
+	remote:FireClient(p, "Hit", target.Name, active[target])
+	if active[target] <= 0 then
+		if target.Name == "Guardián" then
+			workspace:SetAttribute("Core", true)
+		end
+		active[target] = nil
+		target:Destroy()
+	else
+		target:SetAttribute("HP", active[target])
+	end
+end)
 function C.clear()
 	for mob in active do
 		mob:Destroy()
