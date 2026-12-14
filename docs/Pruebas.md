@@ -8,7 +8,7 @@ Para acortar la prueba añade a Workspace el atributo booleano FastTest con valo
 
 - Play individual. Comprobar la consola de salida, la aparición en el muelle, la selección de clase y el embarque. Recorrer playa, bosque y pantano.
 - Server & Clients con cuatro participantes. Entrar juntos, disputar el mismo recurso, probar mochila llena y desconectar al primer jugador. Nadie debe recibir el mismo recurso dos veces.
-- Comparar la vista verde con suelo libre y materiales suficientes, y la roja sin materiales. Probar construcción en suelo ocupado, mar y centro de aparición. Confirmar que no se gastan materiales en rechazos. Probar desmontaje con X, botón X de mando y táctil. Verificar que otro jugador no puede desmontar la pieza, que el cofre lleno y la baliza quedan protegidos y que se puede reutilizar la casilla. Validar controles y legibilidad en emulador táctil y mando.
+- Comparar la vista verde con suelo libre y materiales suficientes, y la roja sin materiales. Probar construcción en suelo ocupado, mar y centro de aparición. Confirmar que no se gastan materiales en rechazos. Probar desmontaje con X, cruceta abajo del mando y táctil. Verificar que otro jugador no puede desmontar la pieza, que el cofre lleno y la baliza quedan protegidos y que se puede reutilizar la casilla. Validar controles y legibilidad en emulador táctil y mando.
 - Verificar daño, tres reapariciones, muerte definitiva y reinicio. Completar otra ronda con victoria y comprobar que el kit se consume una vez.
 - Medir rendimiento en dispositivo real y validar audio, visibilidad nocturna, movimiento y cámara antes de considerar una beta.
 

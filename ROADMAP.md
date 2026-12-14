@@ -5,7 +5,7 @@ Orden de trabajo de Dylan sobre los criterios de docs/Alpha.md y las fases de do
 ## 1 · Auditoría en curso
 - Código y prueba de reloj normal y acelerado. El amanecer detiene hambre y sed, el Guardián sigue activo. Simulaciones con 1 y 4, victoria, derrota, mochila llena, recetas, premios repetidos y semillas. Sin lluvia ni carrera se agota primero el agua (~417 s) y después el hambre (~556 s). Conservar tasas hasta medir rutas reales.
 - Código de limpieza de muertes, salidas durante embarque, cierre antes de guardar, filtros de acciones, descarte de destinos inválidos y ajuste de vida según participantes.
-- Siguiente comprobación en Studio según docs/Pruebas.md. Revisar aparición, reaparición, desconexiones, disputa de recursos, costes, duplicados, latencia, rendimiento y dos rondas consecutivas. Pendiente comprobar conexión del complemento y entrada táctil y mando.
+- Siguiente comprobación en Studio según docs/Pruebas.md. Revisar aparición, reaparición, desconexiones, disputa de recursos, costes, duplicados, latencia, rendimiento y dos rondas consecutivas. Conexión TCP de Studio al servidor Rojo observada. Pendiente verificar aplicación de cambios en el explorador, entrada táctil y mando.
 
 ## 2 · Combate y supervivencia
 - Código previo de puños, animación local y aviso de impacto. Código y prueba de combo, esquiva y bloqueo. Código de daño, barras, obstrucción de ataques y una baya al vencer una criatura común si cabe. Pendientes efectos, sonidos, estados adicionales, equipamiento, armaduras, herramientas, navegación y reanimación cooperativa.
@@ -14,7 +14,7 @@ Orden de trabajo de Dylan sobre los criterios de docs/Alpha.md y las fases de do
 - Código previo de 20 espacios, cinco accesos por teclado, consumo, descarte, movimiento y recetas. Código y pruebas de pilas de diez, cantidades, separación, orden y costes. Pendientes iconos, rarezas, detalles, arrastre, equipamiento, ampliación, categorías, desbloqueos, estaciones, almacenamiento compartido y cocina.
 
 ## 4 · Construcción
-- Código previo de rotación, cuadrícula, cimientos, paredes, puerta, ventana, escalera, tejado, fogata, cofre y colector. Código de previsualización verde y roja y pruebas de límites. Desmontaje por propietario sin devolución, salvo baliza y cofre con contenido. Pendientes encaje modular, camas, cultivos, agua y almacenamiento ampliados, reparación, piedra y cooperación.
+- Código previo de rotación, cuadrícula, cimientos, paredes, puerta, ventana, escalera, tejado, fogata, cofre y colector. Código de previsualización verde y roja y pruebas de límites. Código y pruebas de desmontaje por propietario sin devolución, salvo baliza y cofre con contenido. Pendientes encaje modular, camas, cultivos, agua y almacenamiento ampliados, reparación, piedra y cooperación.
 
 ## 5 · Puerto
 - Código previo de lateral, tienda, clases, mascota, grupo, racha, ruleta y cofre. Código de guía, resultados, aparición animada del premio y nivel provisional cada 200 XP hasta 100 con prueba de límites. Pendientes inventario permanente, misiones diarias y semanales, tiempo de juego, animación de apertura de cofre, logros, títulos, ajustes, dificultad y tutorial interactivo.

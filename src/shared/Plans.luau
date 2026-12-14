@@ -60,4 +60,7 @@ P.shape = {
 function P.canPlace(radius: number, distance: number, ground: boolean, free: boolean): boolean
 	return radius >= 12 and distance <= 17 and ground and free
 end
+function P.canRemove(owner: boolean, playing: boolean, stored: boolean, distance: number, plan: number): boolean
+	return owner and playing and not stored and distance <= 10 and P.valid(plan) and plan > 7 and plan < 17
+end
 return P

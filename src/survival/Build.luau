@@ -80,15 +80,17 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any)
 		remove.ActionText = "Desmontar"
 		remove.ObjectText = name .. " · sin devolución"
 		remove.KeyboardKeyCode = Enum.KeyCode.X
-		remove.GamepadKeyCode = Enum.KeyCode.ButtonX
+		remove.GamepadKeyCode = Enum.KeyCode.DPadDown
 		remove.HoldDuration = 2
 		remove.UIOffset = Vector2.new(0, 70)
 		remove.Parent = part
 		remove.Triggered:Connect(function(user)
 			local h = user.Character and user.Character:FindFirstChildOfClass("Humanoid")
-			if user ~= p or not user:GetAttribute("Playing") or not h or h.Health <= 0 or not h.RootPart
-				or not part.Parent or part:GetAttribute("Stored")
-				or not ((h.RootPart.Position - part.Position).Magnitude <= 10) then return end
+			if not h or h.Health <= 0 or not h.RootPart or not part.Parent then return end
+			if not P.canRemove(user == p, user:GetAttribute("Playing") == true,
+				part:GetAttribute("Stored") == true, (h.RootPart.Position - part.Position).Magnitude, i) then
+				return
+			end
 			occupied[key] = nil
 			part:Destroy()
 		end)
