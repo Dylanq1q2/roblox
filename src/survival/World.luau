@@ -5,6 +5,7 @@ local Island = require(game:GetService("ReplicatedStorage").Shared.Island)
 local action = game:GetService("ReplicatedStorage"):WaitForChild("Action") :: RemoteEvent
 local v = Vector3.new
 local rgb = Color3.fromRGB
+local Scenery = require(script.Parent.Scenery)
 local Landscape = require(script.Parent.Landscape)
 local function block(
 	parent: Instance,
@@ -22,6 +23,10 @@ local function block(
 	p.CFrame = cf
 	p.Color = color
 	p.Material = material
+	p.CanTouch = false
+	if name ~= "Cristal" and name ~= "Resina" and name ~= "Corteza" then
+		p.Shape = Enum.PartType.Ball
+	end
 	p.Parent = parent
 	return p
 end
@@ -31,30 +36,7 @@ local function resource(tile: Part, base: CFrame, item: string)
 	local wood, leaf = Enum.Material.Wood, Enum.Material.Grass
 	local root: Part
 	if item == "Coco" or item == "Madera" or item == "Mango" then
-		local palm = item == "Coco"
-		local h = if palm then 12 else 16
-		root = block(tile, item, base * CFrame.new(0, h / 2, 0), v(2, h, 2), rgb(115, 72, 43), wood)
-		for i = 1, 6 do
-			local branch = base * CFrame.Angles(0, i * math.pi / 3, 0) * CFrame.new(3, h + i % 2, 0)
-			block(
-				root,
-				"Copa",
-				branch * CFrame.Angles(0, 0, -0.28),
-				if palm then v(9, 1, 3) else v(8, 6, 7),
-				rgb(28 + i * 6, 110 + i * 9, 67),
-				leaf
-			)
-			if item ~= "Madera" then
-				block(
-					root,
-					item,
-					branch * CFrame.new(-1, if palm then -2 else -3, 0),
-					v(1, 1, 1),
-					if palm then rgb(120, 76, 45) else rgb(255, 157, 30),
-					wood
-				)
-			end
-		end
+		root = Scenery.tree(tile,base,item,tile.Name=="Bosque corrupto")
 	elseif item == "Baya" then
 		root = block(tile, item, base * CFrame.new(0, 1, 0), v(4, 2, 4), rgb(45, 124, 68), leaf)
 		for i = 1, 5 do

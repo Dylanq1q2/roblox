@@ -11,6 +11,9 @@
       "Main": {
         "$path": "src/lobby"
       },
+      "Scenery": {
+        "$path": "src/survival/Scenery.luau"
+      },
       "Dock": {
         "$path": "src/survival/Dock.luau"
       },

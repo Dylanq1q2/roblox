@@ -26,7 +26,7 @@ sources = {node.text for node in lobby.findall(".//*[@name='Source']")}
 for directory in ("client", "shared", "lobby"):
     for file in Path("src", directory).glob("*.luau"):
         assert file.read_text(encoding="utf-8") in sources, file
-for module in ("Roles", "Progress", "Dock"):
+for module in ("Roles", "Progress", "Dock", "Scenery"):
     assert Path("src/survival", module + ".luau").read_text(encoding="utf-8") in sources
 assert main not in sources
 def child(parent, name):

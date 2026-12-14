@@ -22,6 +22,7 @@ for _, x in { -20, 20 } do
 		plank(x, 0, z, 2, 12, 2)
 	end
 end
+require(script.Parent.Scenery).harbor()
 local terminal = plank(0, 4, -10, 5, 3, 3)
 terminal.Color = Color3.fromRGB(43, 194, 163)
 local prompt = Instance.new("ProximityPrompt", terminal)

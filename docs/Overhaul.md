@@ -9,3 +9,7 @@ Las pruebas verifican 100 semillas, conectividad cardinal de muestras en seco co
 ## 3 · Diferenciar ocho zonas y abrir el santuario cooperativo
 
 El pantano ralentiza, la corrupción y la galería consumen cordura y el cráter daña. Al suroeste, activar I, II y III abre un alijo y reduce la hostilidad una sola vez. Un error la eleva. Hay alijos de costa y cueva, una cascada decorativa y un volcán humeante. Se prueban las zonas y la secuencia, quedan por jugar los recorridos y ajustar modelos y recompensas.
+
+## 4 · Modelar copas, veleros y mercado del Puerto del Alba
+
+Generadores Luau propios para palmas curvas, árboles de selva, toldos, fruta, barriles, veleros, faroles y señal del puerto. Colisión en suelos y mostradores. El puerto independiente incluye Scenery por ruta explícita comprobada en el XML. Faltan pruebas de cámara, colisiones y densidad y parte del catálogo de decoración.
