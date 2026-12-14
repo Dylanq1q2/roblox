@@ -1,6 +1,7 @@
 --!strict
 local E = require(game:GetService("ReplicatedStorage").Shared.Encounter)
 local Landscape = require(script.Parent.Landscape)
+local move = require(script.Parent.Navigation)
 local S = require(script.Parent.Session)
 local players = game:GetService("Players")
 local Combat = require(game:GetService("ReplicatedStorage").Shared.Combat)
@@ -17,16 +18,40 @@ players.PlayerRemoving:Connect(function(p)
 end)
 local summoned = false
 local wave = 0
-local function spawnMob(name: string, pos: Vector3, color: Color3, boss: boolean)
+local function spawnMob(name: string, pos: Vector3)
+	local boss = name=="Guardián"
 	local mob = Instance.new("Part")
 	mob.Name = name
 	mob.Size = if boss then Vector3.new(8, 10, 6) else Vector3.new(4, 4, 3)
 	mob.Anchored = true
 	mob.CanCollide = false
-	mob.Color = color
+	mob.Color = Color3.fromHex(E.kinds[name].color)
+	mob.Shape = Enum.PartType.Ball
+	mob:SetAttribute("Home",pos)
+	mob:SetAttribute("State","Patrol")
 	mob.Position = pos + Vector3.yAxis * (mob.Size.Y / 2)
 	mob.Parent = workspace
+	local function limb(offset: CFrame,size: Vector3,color: Color3)
+		local node=Instance.new("Part")
+		node.Shape,node.Size,node.Color=Enum.PartType.Ball,size,color
+		node.CanCollide,node.CanTouch,node.Massless=false,false,true
+		node.CFrame=mob.CFrame*offset
+		local joint=Instance.new("WeldConstraint",node)
+		joint.Part0,joint.Part1=mob,node
+		node.Parent=mob
+	end
 	for _, side in { -1, 1 } do
+		local dark = mob.Color:Lerp(Color3.new(),0.32)
+		if name=="Cangrejo" then
+			for i=-1,1 do limb(CFrame.new(side*2,-1,i)*CFrame.Angles(0,i*0.4,-side*0.53),Vector3.new(3,0.65,0.5),dark) end
+			limb(CFrame.new(side*2.6,0,-2),Vector3.new(2.4,1.7,1.5),mob.Color)
+		elseif name=="Murciélago" or name=="Espíritu" then
+			limb(CFrame.new(side*3,1,0)*CFrame.Angles(0,0,side*0.46),Vector3.new(5,1.6,0.5),mob.Color)
+		else
+			local scale = if boss then 2.3 else 1
+			limb(CFrame.new(Vector3.new(side*1.95,-0.5,0)*scale)*CFrame.Angles(0,0,side*0.3),Vector3.new(1.3,3,1.4)*scale,dark)
+			limb(CFrame.new(Vector3.new(side,1.8,0)*scale)*CFrame.Angles(0,0,-side*0.45),Vector3.new(0.64,2,0.6)*scale,Color3.fromHex("B7B98D"))
+		end
 		local eye = Instance.new("Part")
 		eye.Size = Vector3.new(0.7, 0.4, 0.4)
 		eye.Material = Enum.Material.Neon
@@ -56,6 +81,7 @@ local function spawnMob(name: string, pos: Vector3, color: Color3, boss: boolean
 	label.Font = Enum.Font.GothamBold
 	label.TextSize = 14
 	local maximum = active[mob]
+	mob:SetAttribute("Maximum",maximum)
 	local bar = Instance.new("Frame", tag)
 	bar.BorderSizePixel = 0
 	bar.Position = UDim2.fromScale(0, 0.88)
@@ -128,8 +154,8 @@ remote.OnServerEvent:Connect(function(p, action)
 	if active[target] <= 0 then
 		if target.Name == "Guardián" then
 			workspace:SetAttribute("Core", true)
-		elseif Inventory.trade(p, {}, "Baya") then
-			p:SetAttribute("Aviso", "+ Baya")
+		elseif Inventory.trade(p, {}, E.kinds[target.Name].loot) then
+			p:SetAttribute("Aviso", "+ "..E.kinds[target.Name].loot)
 		end
 		active[target] = nil
 		target:Destroy()
@@ -155,25 +181,18 @@ function C.tick(n: number, dark: boolean, second: number)
 	sight.FilterDescendantsInstances = { workspace.Isla, workspace.Terrain }
 	if not summoned and E.awake(n, dark, workspace:GetAttribute("Hostility") or 0) then
 		summoned = true
-		spawnMob("Guardián", Landscape.floor(24,0) or Vector3.new(24,12,0), Color3.fromRGB(63, 36, 95), true)
+		spawnMob("Guardián", Landscape.floor(24,0) or Vector3.new(24,12,0))
 	end
 	if dark and wave ~= n then
 		wave = n
-		local seen: { [string]: boolean } = {}
-		for _, tile in workspace.Isla:GetChildren() do
-			if
-				not table.find({ "Playa", "Bosque tropical", "Pantano" }, tile.Name)
-				or not tile:IsA("BasePart")
-				or seen[tile.Name]
-			then
-				continue
-			end
-			seen[tile.Name] = true
-			local kind = if tile.Name == "Pantano"
-				then "Sombra"
-				elseif tile.Name == "Playa" then "Cangrejo"
-				else "Acechador"
-			spawnMob(kind, tile.Position, tile.Color:Lerp(Color3.new(), 0.55), false)
+		local sites = {
+			{"Cangrejo",0,300},{"Acechador",48,-48},{"Sombra",162,68},
+			{"Espíritu",-44,62},{"Murciélago",-173,0},{"Bestia",175,152},
+			{"Entidad",-32,-149},{"Observador",157,-82},{"Centinela",-106,140},
+		}
+		for _,site in sites do
+			local floor = Landscape.floor(site[2],site[3],if site[1]=="Murciélago" then 20 else nil)
+			if floor and floor.Y>0 then spawnMob(site[1],floor) end
 		end
 	end
 	for mob in active do
@@ -182,45 +201,44 @@ function C.tick(n: number, dark: boolean, second: number)
 			mob:Destroy()
 			continue
 		end
-		local distance = math.huge
+		local kind = E.kinds[mob.Name]
 		local target: Player? = nil
-		local delta = Vector3.zero
-		for _, p in players:GetPlayers() do
-			local h = S.body(p)
-			if not h or not h.RootPart then
-				continue
-			end
-			local diff = (h.RootPart.Position - mob.Position) * Vector3.new(1, 0, 1)
-			if diff.Magnitude < distance then
-				distance = diff.Magnitude
-				target = p
-				delta = diff
+		local destination = mob:GetAttribute("Home")
+		local distance = kind.sense
+		for _,p in players:GetPlayers() do
+			local body = S.body(p)
+			if body and body.RootPart then
+				local candidate = body.RootPart.Position
+				local d = (candidate-mob.Position).Magnitude
+				if d<distance then target,distance,destination=p,d,candidate end
 			end
 		end
+		local enraged = E.enraged(mob.Name,active[mob],mob:GetAttribute("Maximum"))
+		local reach = kind.reach+(if enraged then 1 else 0)
 		if not target then
-			continue
-		end
-		if distance > 6 then
-			local pos = mob.Position + delta.Unit * math.min(distance - 5, if mob.Name == "Cangrejo" then 3 else 6)
-			local floor = Landscape.floor(pos.X,pos.Z,mob.Position.Y+8)
-			if not floor or floor.Y < 0 then continue end
-			pos = floor + Vector3.yAxis * mob.Size.Y/2
-			local goal = CFrame.lookAt(pos, pos + delta)
-			game:GetService("TweenService")
-				:Create(mob, TweenInfo.new(0.9, Enum.EasingStyle.Linear), { CFrame = goal })
-				:Play()
-		elseif second % 2 == 0 and not workspace:Raycast(mob.Position, delta, sight) then
-			local h = S.body(target)
+			local patrol = destination+Vector3.new(math.sin(second/6)*12,2,math.cos(second/6)*12)
+			mob:SetAttribute("State","Patrol")
+			move(mob,patrol,3)
+		elseif distance>reach or workspace:Raycast(mob.Position,destination-mob.Position,sight) then
+			mob:SetAttribute("State","Pursuit")
+			move(mob,destination,math.min(distance-2,kind.speed+(if enraged then 3 else 0)))
+		elseif second%2==1 then
+			mob:SetAttribute("State","Warning")
+			mob.Color=Color3.fromHex(if enraged then "FC6146" else "EAA751")
+		elseif mob:GetAttribute("State")=="Warning" then
+			mob:SetAttribute("State","Recover")
 			local now = workspace:GetServerTimeNow()
-			local guard = guards[target]
-			if mob.Name == "Sombra" then
-				target:SetAttribute("Cordura", math.max(0, (target:GetAttribute("Cordura") or 100) - Combat.damage(8, now, guard)))
+			local damage = Combat.damage(kind.attack*(if enraged then 1.4 else 1)
+				*(if workspace:GetAttribute("Weather")=="Luna roja" then 1.5 else 1),now,guards[target])
+			local h = S.body(target)
+			if kind.effect~="Salud" then
+				target:SetAttribute(kind.effect,math.max(0,target:GetAttribute(kind.effect)-damage))
 			elseif h then
-				h:TakeDamage(Combat.damage(
-					(if mob.Name == "Guardián" then 10 else 4)
-						* (if workspace:GetAttribute("Weather") == "Luna roja" then 1.5 else 1) * (1-math.min(60,target:GetAttribute("Armadura") or 0)/100), now, guard
-				))
+				h:TakeDamage(damage*(1-math.min(60,target:GetAttribute("Armadura") or 0)/100))
 			end
+		end
+		if mob:GetAttribute("State")~="Warning" then
+			mob.Color = if enraged then Color3.fromHex("912E58") else Color3.fromHex(kind.color)
 		end
 	end
 end
