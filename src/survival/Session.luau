@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local Island = require(storage.Shared.Island)
 local Zones = require(storage.Shared.Zones)
+local Events = require(storage.Shared.Events)
 local V = require(storage.Shared.Vitals)
 local remote = Instance.new("RemoteEvent")
 remote.Name = "Action"
@@ -87,7 +88,10 @@ function S.tick(dark: boolean)
 		speed *= zone.speed
 		if pos.X^2+(pos.Z+200)^2<400 then h:TakeDamage(6) end
 		local weather = workspace:GetAttribute("Weather")
-		if weather == "Lluvia" then
+		if weather=="Eclipse" then m = math.max(0,m-0.26) end
+		if weather=="Viento" and moving then e = math.max(0,e-2) end
+		if weather=="Erupción" and biome=="Volcán" then w = math.max(0,w-0.48) end
+		if Events.wet(weather) then
 			w = math.min(100, w + 0.45)
 		end
 		if weather == "Aurora" then

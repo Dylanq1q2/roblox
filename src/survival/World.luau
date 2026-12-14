@@ -98,6 +98,8 @@ local function resource(tile: Part, base: CFrame, item: string)
 	prompt.HoldDuration = 0.4
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = anchor
+	tile:SetAttribute("Resource",item)
+	tile:SetAttribute("Harvested",false)
 	local claimed = false
 	prompt.Triggered:Connect(function(player)
 		local character = player.Character
@@ -114,6 +116,7 @@ local function resource(tile: Part, base: CFrame, item: string)
 			return
 		end
 		claimed = true
+		tile:SetAttribute("Harvested",true)
 		action:FireClient(player, "Pickup", item)
 		player:SetAttribute("Aviso", "+ " .. item)
 		root:Destroy()
@@ -176,4 +179,26 @@ return function()
 	workspace:SetAttribute("Sanctuary",false)
 	require(script.Parent.Landmarks)(world)
 	workspace:SetAttribute("MapProgress",100)
+	return function(weather: string,cycle: number)
+		if weather=="Renacimiento" then
+			for _,tile in world:GetChildren() do
+				if tile:IsA("Part") and tile:GetAttribute("Harvested") then
+					local plant = tile:FindFirstChildOfClass("ProximityPrompt")
+					if plant then plant:Destroy() end
+					resource(tile,tile.CFrame,tile:GetAttribute("Resource"))
+				end
+			end
+		elseif weather=="Meteoritos" then
+			for i=1,3 do
+				local a = seed+cycle+i*2.1
+				local pos = Landscape.floor(68*math.cos(a),68*math.sin(a))
+				if pos and pos.Y>1 then
+					local tile = block(world,"Impacto",CFrame.new(pos),v(1,1,1),rgb(46,27,64),Enum.Material.Basalt)
+					resource(tile,tile.CFrame,"Cristal")
+				end
+			end
+		elseif weather=="Erupción" then
+			workspace:SetAttribute("Hostility",Events.change(workspace:GetAttribute("Hostility"),false))
+		end
+	end
 end

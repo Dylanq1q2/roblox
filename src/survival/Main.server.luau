@@ -21,12 +21,15 @@ while true do
 	workspace:SetAttribute("Core", false)
 	workspace:SetAttribute("Beacon", false)
 	workspace:SetAttribute("Phase", "Puerto")
+	workspace:SetAttribute("Weather","Despejado")
+	workspace:SetAttribute("Cycle",0)
 	workspace:SetAttribute("ReservedRound", Travel.enabled)
+	workspace.GlobalWind = Vector3.new(7,0,3)
 	lighting.ClockTime = 12
 	lighting.FogEnd = 900
 	local group = if Travel.enabled then Travel.arrive() else Port.waitGroup()
 	task.wait(0.5)
-	generateWorld()
+	local applyWeather = generateWorld()
 	local cleanups = {}
 	for _, p in group do
 		if p.Parent then table.insert(cleanups, Port.deploy(p)) end
@@ -43,6 +46,10 @@ while true do
 		elapsed, second = Match.clock(workspace:GetServerTimeNow() - start, pace)
 		local cycle, phase, left = Rules.phase(elapsed)
 		local weather = Events.weather(workspace:GetAttribute("IslandSeed"), cycle)
+		if workspace:GetAttribute("Cycle") ~= cycle then
+			applyWeather(weather,cycle)
+			workspace.GlobalWind = Vector3.new(if weather=="Viento" or weather=="Tormenta" then 55 else 7,0,3)
+		end
 		workspace:SetAttribute("Weather", weather)
 		lighting.FogEnd = if weather == "Niebla" then 92 else 900
 		workspace:SetAttribute("Cycle", cycle)

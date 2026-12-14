@@ -130,7 +130,7 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any)
 		local ready = 0
 		interact(part, "Recoger agua", function(user)
 			if os.clock() >= ready and I.trade(user, {}, "Agua limpia") then
-				ready = os.clock() + 60
+				ready = os.clock() + (if require(game:GetService("ReplicatedStorage").Shared.Events).wet(workspace:GetAttribute("Weather")) then 15 else 60)
 			end
 		end)
 	end

@@ -2,6 +2,18 @@
 local player = game:GetService("Players").LocalPlayer
 local tween = game:GetService("TweenService")
 local lighting = game:GetService("Lighting")
+local shared = game:GetService("ReplicatedStorage").Shared
+local Events = require(shared.Events)
+local Zones = require(shared.Zones)
+local clouds = Instance.new("Clouds",workspace.Terrain)
+local rays = Instance.new("SunRaysEffect",lighting)
+rays.Intensity,rays.Spread = 0.065,0.65
+local haze = Instance.new("Atmosphere",lighting)
+haze.Color,haze.Decay = Color3.fromHex("BDDCEA"),Color3.fromHex("6886AC")
+local sky = lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky",lighting)
+sky.StarCount = 3200
+lighting.GlobalShadows = true
+lighting.ShadowSoftness = 0.47
 local effect = Instance.new("ColorCorrectionEffect", lighting)
 local cue = Instance.new("Sound", game:GetService("SoundService"))
 cue.SoundId = "rbxasset://sounds/electronicpingshort.wav"
@@ -10,11 +22,28 @@ local function update()
 	local active = player:GetAttribute("Playing")
 	local stress = if active then math.clamp((40 - (player:GetAttribute("Cordura") or 100)) / 40, 0, 1) else 0
 	local night = active and workspace:GetAttribute("Phase") == "Noche"
-	local red = night and workspace:GetAttribute("Weather") == "Luna roja"
+	local weather = if active then workspace:GetAttribute("Weather") or "Despejado" else "Despejado"
+	local biome = if active then player:GetAttribute("Biome") or "" else ""
+	local anger = if active then (workspace:GetAttribute("Hostility") or 0)/100 else 0
+	local wet = Events.wet(weather)
+	local dusk = active and workspace:GetAttribute("Phase")=="Atardecer"
+	local red = night and weather == "Luna roja"
 	local tint = if red
 		then Color3.fromRGB(255, 154, 145)
+		elseif weather=="Eclipse" then Color3.fromHex("9587BB")
+		elseif weather=="Aurora" then Color3.fromHex("99FFD7")
+		elseif weather=="Erupción" then Color3.fromHex("FFAE8D")
+		elseif dusk then Color3.fromHex("FFBC98")
 		elseif night then Color3.fromRGB(174, 209, 255)
 		else Color3.new(1, 1, 1)
+	if Zones.list[biome] then tint = tint:Lerp(Color3.fromHex(Zones.list[biome].tint),if biome=="Cuevas" then 0.8 else 0.25) end
+	tint = tint:Lerp(Color3.fromHex("C889EE"),anger*0.25)
+	local transition = TweenInfo.new(1.6)
+	local density = if weather=="Niebla" then 0.63 elseif biome=="Pantano" then 0.44 elseif wet then 0.36 else 0.22
+	tween:Create(haze,transition,{Density=density+anger*0.08,Haze=if wet then 3 else 1.1}):Play()
+	tween:Create(clouds,transition,{Cover=if wet then 0.91 elseif night then 0.12 else 0.36,Density=if wet then 0.77 else 0.4}):Play()
+	tween:Create(lighting,transition,{Brightness=if night or weather=="Eclipse" then 1 elseif wet then 1.6 else 2.7,
+		ColorShift_Top=if dusk then Color3.fromHex("FF9761") else Color3.fromHex("C9DCF0")}):Play()
 	tween
 		:Create(effect, TweenInfo.new(0.7), { TintColor = tint, Saturation = -stress * 0.8, Contrast = stress * 0.2 })
 		:Play()
@@ -27,7 +56,13 @@ workspace:GetAttributeChangedSignal("Phase"):Connect(function()
 	end
 end)
 player:GetAttributeChangedSignal("Playing"):Connect(update)
-player:GetAttributeChangedSignal("Cordura"):Connect(update)
+for _,key in {"Biome"} do player:GetAttributeChangedSignal(key):Connect(update) end
+for _,key in {"Weather","Hostility"} do workspace:GetAttributeChangedSignal(key):Connect(update) end
+local previous = 0
+player:GetAttributeChangedSignal("Cordura"):Connect(function()
+	local band = math.floor((player:GetAttribute("Cordura") or 100)/5)
+	if band~=previous then previous=band update() end
+end)
 player:GetAttributeChangedSignal("Aviso"):Connect(function()
 	if player:GetAttribute("Playing") then
 		cue.PlaybackSpeed = 1.6

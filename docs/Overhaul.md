@@ -13,3 +13,7 @@ El pantano ralentiza, la corrupción y la galería consumen cordura y el cráter
 ## 4 · Modelar copas, veleros y mercado del Puerto del Alba
 
 Generadores Luau propios para palmas curvas, árboles de selva, toldos, fruta, barriles, veleros, faroles y señal del puerto. Colisión en suelos y mostradores. El puerto independiente incluye Scenery por ruta explícita comprobada en el XML. Faltan pruebas de cámara, colisiones y densidad y parte del catálogo de decoración.
+
+## 5 · Transiciones de luz y once estados del cielo
+
+La semilla selecciona cinco estados sin repetición por ronda. Lluvia y tormenta aceleran el colector. Viento resta energía al moverse, eclipse afecta cordura y erupción eleva hostilidad y sed en el volcán. Meteoritos deja cristal y Renacimiento restaura nodos. La niebla depende de la zona y hostilidad. Falta validar atmósfera y efectos en dispositivos y representar lluvia visible.
