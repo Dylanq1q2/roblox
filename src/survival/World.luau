@@ -2,6 +2,7 @@
 local Events = require(game:GetService("ReplicatedStorage").Shared.Events)
 local Inventory = require(script.Parent.Inventory)
 local Island = require(game:GetService("ReplicatedStorage").Shared.Island)
+local action = game:GetService("ReplicatedStorage"):WaitForChild("Action") :: RemoteEvent
 local v = Vector3.new
 local rgb = Color3.fromRGB
 local ground: { [string]: { material: Enum.Material, color: Color3 } } = {
@@ -136,6 +137,7 @@ local function resource(tile: Part, base: CFrame, item: string)
 			return
 		end
 		claimed = true
+		action:FireClient(player, "Pickup", item)
 		player:SetAttribute("Aviso", "+ " .. item)
 		root:Destroy()
 		if item == "Madera" or item == "Mango" or item == "Coco" then

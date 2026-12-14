@@ -12,6 +12,8 @@ Para actualizar el código usa Fetch origin y Pull origin en GitHub Desktop y vu
 
 Detén la prueba y guarda aparte cualquier cambio manual. Con GitHub Desktop usa Fetch origin y Pull origin. En esta copia Git también puedes ejecutar `git pull --ff-only`. En Antigravity abre la carpeta que contiene survival.project.json y ejecuta `rojo serve survival.project.json` en la terminal si el servidor local no está activo. En Studio abre la copia de supervivencia, Plugins → Rojo → Connect, localhost y puerto 34872. Comprueba WildlandsSurvival y revisa la lista de cambios. Edita src en Antigravity y reinicia Play para cargar los scripts. Ctrl+C detiene el servidor en su terminal. El BAT genera copias independientes. Con --build-only omite la apertura.
 
+El puerto muestra el avance al próximo nivel y la misión diaria. Sobrevive tres noches en una sola salida para recibir 25 XP extra al terminar, una vez por día UTC. Las noches personales dejan de contar al agotar las vidas. Pulsa Movimiento completo para reducir las animaciones de interfaz durante la sesión. En la isla puedes tocar un consumible de la barra inferior o seleccionar un objeto en la mochila para ver su ficha. Las rarezas son visuales.
+
 Antes de embarcar abre Racha, Ruleta o Cofre en el lateral. Cada premio se puede reclamar una vez por día UTC y por perfil. En modo local los perfiles se reinician al parar Studio. Tienda usa monedas del juego y Robux solo muestra una vista previa.
 
 ## Jugar sin publicar

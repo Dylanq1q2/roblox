@@ -1,0 +1,12 @@
+--!strict
+local P = require("../src/shared/Profile")
+assert(P.progress(0) == 0 and P.progress(150) == 0.75)
+assert(P.progress(200) == 0 and P.progress(19800) == 1)
+local short = P.finish(P.new(), "a", false, 2, 0, 100)
+assert(short.xp == 50 and not short.days)
+local earned = P.finish(short, "b", false, 3, 0, 100)
+assert(P.valid(earned) and earned.xp == 150 and earned.days and earned.days.Mission == 100)
+assert(P.finish(earned, "b", false, 3, 0, 101) == earned)
+local same = P.finish(earned, "c", true, 5, 0, 100)
+assert(same.xp == 375 and P.finish(same, "d", false, 3, 0, 101).xp == 475)
+print("Nivel, progreso y misión diaria sin premios duplicados verificados")

@@ -61,8 +61,9 @@ function G.finish(p: Player, id: string, won: boolean, nights: number, anger: nu
 	if not data or not p:GetAttribute("Ready") then
 		return
 	end
+	local day = math.floor(os.time() / 86400)
 	local function apply(old: P.Data?): P.Data
-		return P.award(checked(p.UserId, old), id, won, nights, anger)
+		return P.finish(checked(p.UserId, old), id, won, nights, anger, day)
 	end
 	local db = store
 	if db then

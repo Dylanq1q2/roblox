@@ -31,6 +31,8 @@ local board = channel("Board")
 local ui = Instance.new("Frame", screen)
 ui.BackgroundTransparency = 1
 local scale = Instance.new("UIScale", ui)
+local Style = require(script.Parent.Style)
+local portLayout = require(storage.Shared.PortLayout)
 local layout = require(storage.Shared.Layout)
 local function panel(parent: Instance, x: number, y: number, w: number, h: number)
 	local frame = Instance.new("Frame")
@@ -57,12 +59,14 @@ local function button(parent: Instance, label: string, x: number, y: number, w: 
 	return b
 end
 local hud = panel(ui, 8, 6, 186, 184)
+Style.card(hud)
 local bars: { [string]: Frame } = {}
 local labels: { [string]: TextLabel } = {}
 for i, k in { "Salud", "Hambre", "Agua", "Energia", "Cordura", "Armadura" } do
 	local bar = panel(hud, 8, 6 + (i - 1) * 23, 170, 20)
 	local fill = panel(bar, 0, 0, 170, 20)
 	fill.BackgroundColor3 = Color3.fromHex(({ "BA3846", "976A20", "147096", "287447", "81529C", "537285" })[i])
+	Style.surface(fill, fill.BackgroundColor3:ToHex())
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Size = UDim2.fromScale(1, 1)
@@ -85,16 +89,21 @@ end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
 local menu = panel(ui, 0, 0, 368, 296)
 menu.AnchorPoint = Vector2.new(1, 0)
 menu.Position = UDim2.new(1, -8, 0, 48)
+Style.card(menu)
 menu.Visible = false
 local toggle = button(ui, "Mochila", 0, 6, 104, function()
 	menu.Visible = not menu.Visible
 end)
 toggle.Position = UDim2.new(1, -112, 0, 6)
 local selected = 1
+local items = require(storage.Shared.ItemDisplay)
+local bagRules = require(storage.Shared.Bag)
+local hintsUntil = 0
 local slots: { TextButton } = {}
 for i = 1, 20 do
 	local b = button(menu, "", 8 + ((i - 1) % 5) * 71, 8 + math.floor((i - 1) / 5) * 43, 68, function()
 		if player:GetAttribute("Slot" .. i) then
+			hintsUntil = os.clock() + 4
 			selected = i
 		else
 			action:FireServer("Slot", selected, i)
@@ -104,6 +113,7 @@ for i = 1, 20 do
 	b.TextWrapped = true
 	b.TextSize = 12
 	b.Size = UDim2.fromOffset(68, 40)
+	Style.edge(b, "47809A", 1)
 	slots[i] = b
 end
 button(menu, "Usar", 8, 184, 54, function()
@@ -113,6 +123,9 @@ button(menu, "Soltar 1", 66, 184, 68, function()
 	action:FireServer("Slot", selected, "Soltar")
 end)
 local notice = button(menu, "", 8, 248, 352, function() end)
+notice.TextSize = 12
+notice.TextWrapped = true
+notice.Selectable = false
 game:GetService("UserInputService").InputBegan:Connect(function(input, used)
 	if used then
 		return
@@ -134,6 +147,7 @@ ghost.CanQuery = false
 ghost.Transparency = 0.5
 ghost.Color = Color3.fromHex("53E4CA")
 local function change(step: number)
+	hintsUntil = 0
 	plan = (plan - 1 + step) % #plans.names + 1
 end
 button(menu, "‹", 8, 216, 36, function()
@@ -207,11 +221,14 @@ status.Position = UDim2.new(0.5, -120, 0, 42)
 local rules = require(storage.Shared.Rules)
 local port = button(ui, "", 0, 6, 364, function() end)
 port.Position = UDim2.new(0.5, -182, 0, 6)
+port.Font = Enum.Font.GothamBlack
+port.TextColor3 = Color3.fromHex("62F8CD")
+Style.card(port)
 local objective = button(ui, "", 0, 0, 352, function() end)
 objective.Position = UDim2.new(0.5, -176, 1, -42)
-local score = button(ui, "", 0, 42, 320, function() end)
-score.TextScaled = true
-score.Position = UDim2.new(0.5, -160, 0, 42)
+local score = button(ui, "", 0, 42, 360, function() end)
+score.TextSize = 12
+score.Position = UDim2.new(0.5, -180, 0, 42)
 local roleButton = button(ui, "", 0, 80, 190, function()
 	action:FireServer(if player:GetAttribute("Playing") then "Skill" else "Role")
 end)
@@ -311,6 +328,17 @@ game:GetService("UserInputService").InputBegan:Connect(function(input, used)
 	if input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonL1 then defend("Dodge") end
 	if input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonR1 then defend("Block") end
 end)
+Style.button(attack, "B43E41", "FF9275")
+Style.button(dodge, "21699E", "68DAFF")
+Style.button(block, "5C4E99", "C7A1FF")
+Style.button(toggle, "166556", "65FFBC")
+Style.button(roleButton, "175178", "72D8FF")
+Style.button(petButton, "584799", "CCAEFF")
+Style.button(sprint, "146758", "4BDBAA")
+Style.button(recipe, "16735B", "55E5BD")
+local xpBar = Style.meter(score, "F8DA65")
+local hostilityBar = Style.meter(status, "FF846A")
+local feedback = require(script.Parent.Feedback)(ui, action)
 local hitUntil = 0
 action.OnClientEvent:Connect(function(event, name, hp, damage, step)
 	if event == "Hit" then
@@ -334,11 +362,16 @@ local popup = panel(ui, 0, 0, 350, 260)
 popup.AnchorPoint = Vector2.new(0.5, 0.5)
 popup.Position = UDim2.fromScale(0.5, 0.5)
 popup.Visible = false
+Style.card(popup)
+Style.card(rail)
+local treasure = require(script.Parent.Treasure)(popup)
 local tab = "Daily"
 local title = button(popup, "", 12, 10, 277, function() end)
 local detail = button(popup, "", 12, 48, 326, function() end)
 detail.TextWrapped = true
 detail.BackgroundTransparency = 1
+title.TextColor3 = Color3.fromHex("FFE493")
+title.Font = Enum.Font.GothamBlack
 local wheel = panel(popup, 125, 94, 100, 100)
 wheel.BackgroundTransparency = 1
 for i, value in profile.wheel do
@@ -356,10 +389,13 @@ local function close()
 end
 button(popup, "×", 296, 10, 42, close)
 local claim = button(popup, "", 12, 216, 326, function()
-	if not busy and tab ~= "Premium" and tab ~= "Guide" then
+	if not busy and tab ~= "Premium" and tab ~= "Guide" and tab ~= "Mission" then
 		action:FireServer(tab)
 	end
 end)
+Style.button(claim, "16755D", "75FFD3")
+result.TextColor3 = Color3.fromHex("FFDF76")
+local icons: { [string]: string } = { Daily = "🔥", Spin = "🎯", Chest = "🎁", Supply = "🛒", Premium = "◆" }
 local buttons: { [string]: TextButton } = {}
 for i, key in tabs do
 	local b = button(rail, "", 6, 6 + (i - 1) * 44, 96, function()
@@ -368,14 +404,18 @@ for i, key in tabs do
 		popup.Visible = true
 	end)
 	b.Size = UDim2.fromOffset(96, 38)
-	b.BackgroundColor3 = Color3.fromHex(({ "177363", "88532A", "5D498D", "16516A", "366437" })[i])
+	b.TextSize = 13
+	Style.button(b, ({ "A74426", "7645B4", "A36714", "1765A1", "255E53" })[i],
+			({ "FF9873", "D99AFF", "FFDF76", "73DCFF", "80DCC7" })[i])
 	buttons[key] = b
 end
 action.OnClientEvent:Connect(function(event, key, text, index)
 	if event ~= "Reward" or tab ~= key then
 		return
 	end
-	if index > 0 then
+	if index > 0 and Style.reduced then
+		wheel.Rotation = -60 * (index - 1)
+	elseif index > 0 then
 		busy = true
 		wheel.Rotation = 0
 		local spin = game:GetService("TweenService"):Create(
@@ -388,7 +428,11 @@ action.OnClientEvent:Connect(function(event, key, text, index)
 		busy = false
 	end
 	if tab == key then
-		if key == "Chest" and string.sub(text, 1, 1) == "+" then
+		if string.sub(text, 1, 1) == "+" and popup.Visible then
+			if key == "Chest" then treasure(true, true, true) end
+			Style.burst(result)
+		end
+		if not Style.reduced and key == "Chest" and string.sub(text, 1, 1) == "+" then
 			result.TextTransparency = 1
 			result.Rotation = -8
 			game:GetService("TweenService"):Create(result, TweenInfo.new(0.5, Enum.EasingStyle.Back),
@@ -403,6 +447,23 @@ local info = button(ui, "Guía", 0, 0, 190, function()
 	popup.Visible = true
 end)
 titles.Guide = "Expedición"
+Style.button(info, "19425B", "5596A2")
+titles.Mission = "Misión diaria"
+descriptions.Mission = "Sobrevive tres noches en una expedición.\n\nRecibirás 25 XP extra al terminar la partida, una vez al día.\n\nSe renueva a las 00:00 UTC."
+local mission = button(ui, "", 0, 0, 222, function()
+	tab = "Mission"
+	popup.Visible = true
+	result.Text = ""
+end)
+mission.TextWrapped = true
+mission.Size = UDim2.fromOffset(222, 42)
+mission.TextSize = 13
+mission.TextColor3 = Color3.fromHex("FFE493")
+Style.button(mission, "493B2D", "FFC34C")
+local motion = button(ui, "", 0, 0, 190, function()
+	Style.reduced = not Style.reduced
+end)
+motion.TextSize = 12
 local boarding = require(script.Parent.Boarding)(ui, board)
 local function lobby(playing: boolean)
 	local waiting = player:GetAttribute("Queued")
@@ -410,6 +471,8 @@ local function lobby(playing: boolean)
 		close()
 	end
 	local open = popup.Visible
+	mission.Visible = false
+	motion.Visible = false
 	if boarding(playing, open) or (not playing and workspace:GetAttribute("ReservedRound")) then
 		port.Visible = workspace:GetAttribute("ReservedRound") == true and not player:GetAttribute("Loading")
 		score.Visible = false
@@ -420,7 +483,16 @@ local function lobby(playing: boolean)
 		return
 	end
 	info.Visible = not playing and not waiting and not open
-	info.Position = if ui.Size.X.Offset < 510 then UDim2.fromOffset(128, 156) else UDim2.new(0.5, -95, 0, 156)
+	local positions = portLayout(ui.Size.X.Offset, ui.Size.Y.Offset)
+	info.Position = UDim2.fromOffset(positions.controls, 156)
+	if not playing then
+		roleButton.Position = UDim2.fromOffset(positions.controls, 80)
+		petButton.Position = UDim2.fromOffset(positions.controls, 118)
+	end
+	mission.Visible, motion.Visible = info.Visible, info.Visible
+	mission.Position = UDim2.fromOffset(positions.mission, positions.missionY)
+	motion.Position = UDim2.fromOffset(positions.controls, positions.motionY)
+	motion.Text = if Style.reduced then "Movimiento reducido" else "Movimiento completo"
 	local nights = player:GetAttribute("LastNights")
 	info.Text = if nights then "Resultados y guía" else "Cómo jugar"
 	rail.Visible = not playing and not waiting and not open
@@ -428,10 +500,12 @@ local function lobby(playing: boolean)
 		return
 	end
 	local day = math.floor(workspace:GetServerTimeNow() / 86400)
+	mission.Text = if (player:GetAttribute("MissionDay") or -1) >= day then "✓  MISIÓN COMPLETADA\n+25 XP obtenidos"
+		else "MISIÓN DIARIA   ·   +25 XP\nSobrevive 3 noches seguidas"
 	for key, b in buttons do
 		local free = key ~= "Premium" and key ~= "Supply" and (player:GetAttribute(key .. "Day") or -1) < day
 		b.Visible = key ~= "Supply" or not workspace:GetAttribute("SeparateLobby")
-		b.Text = titles[key] .. (if free then "  ●" else "")
+		b.Text = icons[key] .. " " .. titles[key] .. (if free then "  ●" else "")
 	end
 	if not open then
 		return
@@ -444,7 +518,8 @@ local function lobby(playing: boolean)
 	wheel.Visible = rolling
 	pointer.Visible = rolling
 	title.Text = titles[tab] .. "   ·   " .. (player:GetAttribute("Coins") or 0) .. " monedas"
-	detail.Size = UDim2.fromOffset(326, if rolling then 40 else 128)
+	treasure(tab == "Chest", (player:GetAttribute("ChestDay") or -1) >= day, false)
+	detail.Size = UDim2.fromOffset(326, if rolling or tab == "Chest" then 40 else 128)
 	descriptions.Guide = (if nights then string.format("%s · %d noches · %d%% de hostilidad\n",
 		player:GetAttribute("Result") or "Expedición", nights, player:GetAttribute("LastAnger") or 0) else "")
 		.. "Elige clase y embarca en el mostrador verde.\nRecoge cocos y mangos. Abre la mochila para comer o fabricar.\nVence al Guardián y construye la baliza para escapar al amanecer de la quinta noche."
@@ -452,8 +527,10 @@ local function lobby(playing: boolean)
 		.. (if tab == "Daily" then "\n\nRacha registrada · " .. (player:GetAttribute("Streak") or 0) else "")
 	result.Position = UDim2.fromOffset(12, if rolling then 188 else 172)
 	result.Size = UDim2.fromOffset(326, 26)
+	if tab == "Mission" then result.Text = if (player:GetAttribute("MissionDay") or -1) >= day then "✓ Completada" else "En curso" end
 	local used = (player:GetAttribute(tab .. "Day") or -1) >= day
-	claim.Visible = tab ~= "Premium" and tab ~= "Guide"
+	claim.Interactable = not busy and not used and not player:GetAttribute("Buying") and not (tab == "Supply" and player:GetAttribute("Supply") == true)
+	claim.Visible = tab ~= "Premium" and tab ~= "Guide" and tab ~= "Mission"
 	claim.Text = if busy or player:GetAttribute("Buying")
 		then "Un momento…"
 		elseif tab == "Supply" then (if player:GetAttribute("Supply")
@@ -519,23 +596,20 @@ while task.wait(0.2) do
 	if not playing then
 		menu.Visible = false
 	end
-	port.Text = (player:GetAttribute("Result") or "Puerto")
+	port.Text = (player:GetAttribute("Result") or "THE WILDLANDS")
 		.. " · "
 		.. (
 			if player:GetAttribute("Queued")
 				then "Reuniendo grupo"
-				elseif workspace:GetAttribute("Phase") == "Puerto" then "Embarca en el mostrador verde"
+				elseif workspace:GetAttribute("Phase") == "Puerto" then "Puerto tropical"
 				else "Partida en curso"
 		)
-	if not playing and size.X / factor < 510 then
-		roleButton.Position = UDim2.fromOffset(128, 80)
-		petButton.Position = UDim2.fromOffset(128, 118)
-	else
-		petButton.Position = UDim2.new(0.5, -95, 0, 118)
-	end
 	lobby(playing)
 	local anger = workspace:GetAttribute("Hostility") or 0
 	status.Text = (workspace:GetAttribute("Weather") or "") .. " · " .. rules.hostility(anger) .. " " .. anger .. "%"
+	Style.fill(xpBar, profile.progress(player:GetAttribute("XP") or 0))
+	Style.fill(hostilityBar, anger / 100)
+	feedback(playing and not menu.Visible)
 	local left = workspace:GetAttribute("SecondsLeft") or 0
 	clock.Text = string.format(
 		"%s %d   %02d:%02d",
@@ -547,15 +621,26 @@ while task.wait(0.2) do
 	for i, b in slots do
 		local item = player:GetAttribute("Slot" .. i)
 		local count = player:GetAttribute("Count" .. i) or 1
-		b.Text = if item then item .. (if count > 1 then " ×" .. count else "") else tostring(i)
+		local entry = item and items[item]
+		b.Text = if entry then entry.icon .. " ×" .. count .. "\n" .. item else item or tostring(i)
+		b.TextColor3 = Color3.fromHex(if entry and entry.tier == "Raro" then "8DDCFF"
+			elseif entry and entry.tier == "Poco común" then "A6FFBC" else "FFF4D9")
 		b.BackgroundColor3 = Color3.fromHex(if selected == i then "287D74" else "17414A")
 	end
 	notice.Text = player:GetAttribute("Aviso") or "Elige un objeto y un espacio libre para moverlo"
 	preview()
+	local selectedItem = player:GetAttribute("Slot" .. selected)
+	if menu.Visible and selectedItem and items[selectedItem] and os.clock() < hintsUntil then
+		local item = items[selectedItem]
+		local food = bagRules.food[selectedItem]
+		local hint = if food and selectedItem ~= "Vendaje" then "+" .. food[1] .. " hambre · +" .. food[2] .. " agua" else item.hint
+		notice.Text = selectedItem .. " · " .. item.tier .. "\n" .. hint
+	end
 	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	for k, bar in bars do
 		local value = if k == "Salud" then (if h then h.Health else 0) else player:GetAttribute(k) or 0
-		bar.Size = UDim2.fromScale(math.clamp(value / 100, 0, 1), 1)
+		Style.fill(bar, value / 100)
+		labels[k].TextColor3 = Color3.fromHex(if k ~= "Armadura" and value < 20 then "FFAB98" else "FFF4D9")
 		labels[k].Text = (if k == "Energia" then "Energía" else k) .. "  " .. math.ceil(value)
 	end
 	local running = playing and player:GetAttribute("Correr")

@@ -8,6 +8,7 @@ function P.deploy(p: Player)
 	p:SetAttribute("Playing", true)
 	p:SetAttribute("Loading", false)
 	p:SetAttribute("Result", nil)
+	p:SetAttribute("LastNights", nil)
 	p:SetAttribute("Lives", 3)
 	p:SetAttribute("Aviso", "Sobrevive y activa la baliza")
 	Session.start(p)
@@ -32,6 +33,8 @@ function P.deploy(p: Player)
 				p:SetAttribute("Agua", 75)
 				p:SetAttribute("Hambre", 75)
 			else
+				p:SetAttribute("LastNights", if workspace:GetAttribute("SecondsLeft") == 0 then 5
+					else math.max(0, (workspace:GetAttribute("Cycle") or 1) - 1))
 				p:SetAttribute("Playing", false)
 			end
 		end)

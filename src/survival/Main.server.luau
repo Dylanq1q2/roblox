@@ -83,7 +83,9 @@ while true do
 		p:SetAttribute("Correr", false)
 		require(script.Parent.Inventory).reset(p)
 		p:SetAttribute("Result", outcome)
-		p:SetAttribute("LastNights", math.floor(elapsed / Rules.period))
+		if p:GetAttribute("LastNights") == nil then
+			p:SetAttribute("LastNights", math.floor(elapsed / Rules.period))
+		end
 		p:SetAttribute("LastAnger", workspace:GetAttribute("Hostility"))
 	end
 	local anger = workspace:GetAttribute("Hostility")
@@ -93,14 +95,16 @@ while true do
 		if not p.Parent then
 			continue
 		end
+		local previousMission = p:GetAttribute("MissionDay")
 		local coins, xp = p:GetAttribute("Coins"), p:GetAttribute("XP")
 		Progress.finish(
 			p,
 			matchId,
 			p:GetAttribute("Result") == "Victoria",
-			math.floor(elapsed / Rules.period),
+			p:GetAttribute("LastNights"),
 			anger
 		)
+		p:SetAttribute("MissionCompleted", p:GetAttribute("MissionDay") ~= previousMission)
 		p:SetAttribute("PrizeCoins", p:GetAttribute("Coins") - coins)
 		p:SetAttribute("PrizeXP", p:GetAttribute("XP") - xp)
 		p:SetAttribute("ResultsUntil", workspace:GetServerTimeNow() + 6)

@@ -23,7 +23,7 @@ function P.valid(value: any): boolean
 	if value.days ~= nil then
 		if type(value.days) ~= "table" then return false end
 		for key, day in value.days do
-			if key ~= "Daily" and key ~= "Chest" and key ~= "Spin" then return false end
+			if key ~= "Daily" and key ~= "Chest" and key ~= "Spin" and key ~= "Mission" then return false end
 			if not natural(day) then return false end
 		end
 	end
@@ -40,6 +40,9 @@ end
 
 function P.level(xp: number): number
 	return math.clamp(1 + math.floor(xp / 200), 1, 100)
+end
+function P.progress(xp: number): number
+	return if P.level(xp) == 100 then 1 else xp % 200 / 200
 end
 function P.new(): Data
 	return { version = 1, coins = 0, xp = 0, wins = 0, best = 0, recent = {} }
@@ -60,6 +63,17 @@ function P.award(data: Data, id: string, won: boolean, nights: number, anger: nu
 	nextData.coins += math.floor((nights * 10 + (if won then 50 else 0)) * (1 + anger / 200))
 	nextData.xp += nights * 25 + (if won then 100 else 0)
 	return nextData
+end
+function P.finish(data: Data, id: string, won: boolean, nights: number, anger: number, day: number): Data
+	local updated = P.award(data, id, won, nights, anger)
+	local days: { [string]: number } = data.days or {}
+	if updated ~= data and nights >= 3 and (days.Mission or -1) < day then
+		local copy = table.clone(days)
+		copy.Mission = day
+		updated.days = copy
+		updated.xp += 25
+	end
+	return updated
 end
 function P.buy(data: Data, id: string): Data
 	if data.coins < 20 or table.find(data.recent, id) then

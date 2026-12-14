@@ -1,4 +1,6 @@
 --!strict
+local layout = require(game:GetService("ReplicatedStorage").Shared.PortLayout)
+local Style = require(script.Parent.Style)
 local player = game:GetService("Players").LocalPlayer
 
 return function(ui: Frame, remote: RemoteEvent)
@@ -23,11 +25,14 @@ return function(ui: Frame, remote: RemoteEvent)
 		end
 		return button
 	end
-	local play = control(ui, "JUGAR", 0, function()
+	local play = control(ui, "▶   JUGAR", 0, function()
 		open = true
 		errorText = ""
 	end)
-	play.Size = UDim2.fromOffset(190, 40)
+	play.Size = UDim2.fromOffset(190, 48)
+	Style.button(play, "56F2B1", "BBFFCE")
+	play.TextSize = 23
+	play.TextColor3 = Color3.fromHex("072D31")
 	local sheet = Instance.new("Frame")
 	sheet.BackgroundColor3 = Color3.fromHex("0B1926")
 	sheet.Size = UDim2.fromOffset(320, 248)
@@ -38,6 +43,7 @@ return function(ui: Frame, remote: RemoteEvent)
 	sheet.ZIndex = 10
 	sheet.Parent = ui
 	Instance.new("UICorner", sheet)
+	Style.card(sheet)
 	local title = control(sheet, "Crear partida", 8, nil)
 	local detail = control(sheet, "", 51, nil)
 	local first = control(sheet, "", 98, function()
@@ -53,7 +59,13 @@ return function(ui: Frame, remote: RemoteEvent)
 		open = false
 		errorText = ""
 	end)
-	back.BackgroundColor3 = Color3.fromHex("234152")
+	Style.button(first, "118060", "63FDD1")
+	Style.button(join, "2961AF", "72DBFF")
+	Style.button(back, "234152", "5488A0")
+	title.Font = Enum.Font.GothamBlack
+	title.TextSize = 21
+	title.TextColor3 = Color3.fromHex("FFE493")
+	local lastResults = false
 	remote.OnClientEvent:Connect(function(message: string)
 		open = true
 		errorText = if message == "Open" then "" else message
@@ -66,18 +78,24 @@ return function(ui: Frame, remote: RemoteEvent)
 		if playing or loading or popup or not available or queued then open = false end
 		local size = workspace:GetAttribute("CrewSize") or 0
 		local captain = player:GetAttribute("Captain") == true
-		play.Position = if ui.Size.X.Offset < 510 then UDim2.fromOffset(128, 198) else UDim2.new(0.5, -95, 0, 198)
+		local positions = layout(ui.Size.X.Offset, ui.Size.Y.Offset)
+		play.Position = UDim2.fromOffset(positions.play, positions.playY)
 		sheet.Visible = not playing and (open or queued or loading == true or results)
 		play.Visible = available and not playing and not popup and not sheet.Visible
+		if results and not lastResults and (player:GetAttribute("PrizeXP") or 0) > 0 then
+			Style.burst(detail)
+		end
+		lastResults = results
 		local locked = loading or results
 		first.Visible = not locked and available and (not queued or (captain and size >= 2))
 		join.Visible = not locked and not queued and size < 4
 		back.Visible = not locked
 		title.Text = if loading then "Preparando viaje…" elseif results then player:GetAttribute("Result") or "Resultados"
-			elseif queued then "Tripulación · " .. size .. "/4" else "Crear partida"
+			elseif queued then "Tripulación · " .. size .. "/4" else "CREAR PARTIDA"
 		detail.Text = if loading then "THE WILDLANDS"
 			elseif results then string.format("%d noches · +%d monedas · +%d XP", player:GetAttribute("LastNights") or 0,
 				player:GetAttribute("PrizeCoins") or 0, player:GetAttribute("PrizeXP") or 0)
+				.. (if player:GetAttribute("MissionCompleted") then "\nMisión diaria · 25 XP incluidos" else "")
 			elseif errorText ~= "" then errorText
 			elseif not available then "Esperando a que termine la partida local"
 			elseif size == 0 then "Elige cómo quieres explorar la isla"

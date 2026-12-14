@@ -22,6 +22,12 @@ Con Rojo 7.7 de supervivencia en localhost, ejecutar `.\VALIDAR.ps1 -Live`. En e
 
 - Recoger dos fibras, dividir, ordenar y fabricar cuerda. Verificar cantidades, mover una pila al acceso rápido, consumir y soltar una unidad. Llenar veinte huecos y comprobar que cabe otra unidad de una pila incompleta.
 
+## Interfaz y premios
+
+- Comparar puerto vertical, horizontal y escritorio. Verificar foco de mando, legibilidad de iconos, acceso a JUGAR, movimiento reducido y cierre de paneles. Reclamar cofre y ruleta en ambos modos. Comprobar que solo se celebra el premio confirmado y que el giro apunta a la cantidad recibida.
+- En la isla recoger dos unidades seguidas, usar la barra inferior y comprobar las fichas. Probar tres golpes y una baja. Verificar que los avisos no impiden tocar controles.
+- Finalizar dos partidas de tres noches el mismo día UTC y confirmar 25 XP de misión solo en la primera. Eliminar a un jugador antes de la tercera noche y verificar que no recibe ese extra cuando sus compañeros llegan al final.
+
 ## Alcance
 
 En local se juega una expedición por servidor a la vez. El puerto independiente reúne un grupo cooperativo a la vez y admite salidas individuales separadas. Modelos geométricos, persecución directa sin navegación de obstáculos, piezas sencillas y cofre de una madera. La armadura solo tiene indicador. El núcleo es un recurso del grupo. Hay tres clases, una mascota y una tienda de prueba. Los precios del documento de diseño no están activos.
