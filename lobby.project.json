@@ -17,11 +17,20 @@
       "Dock": {
         "$path": "src/survival/Dock.luau"
       },
+      "Crossing": {
+        "$path": "src/survival/Crossing.luau"
+      },
+      "Deployment": {
+        "$path": "src/survival/Deployment.luau"
+      },
       "Progress": {
         "$path": "src/survival/Progress.luau"
       },
       "Roles": {
         "$path": "src/survival/Roles.luau"
+      },
+      "Appearance": {
+        "$path": "src/survival/Appearance.luau"
       }
     },
     "Workspace": {
@@ -34,16 +43,56 @@
             1,
             24
           ],
-          "Position": [
-            0,
-            0,
-            0
-          ],
+          "CFrame": [0, 3, 568, 1, 0, 0, 0, 1, 0, 0, 0, 1],
           "Neutral": true
+        }
+      },
+      "VistaPreviaPuerto": {
+        "$className": "Model",
+        "PlataformaPuerto": {
+          "$className": "Part",
+          "$properties": {
+            "Anchored": true,
+            "Size": [42, 1, 42],
+            "CFrame": [0, 2, 568, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+            "Color": [0.557, 0.353, 0.212],
+            "Material": "WoodPlanks"
+          }
+        },
+        "MostradorJugar": {
+          "$className": "Part",
+          "$properties": {
+            "Anchored": true,
+            "Size": [5, 3, 3],
+            "CFrame": [0, 4, 558, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+            "Color": [0.169, 0.761, 0.639],
+            "Material": "WoodPlanks"
+          }
+        },
+        "PlazaIzquierda": {
+          "$className": "Part",
+          "$properties": {
+            "Anchored": true,
+            "Size": [22, 1.2, 42],
+            "CFrame": [-31, 1.9, 568, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+            "Color": [0.733, 0.506, 0.306],
+            "Material": "WoodPlanks"
+          }
+        },
+        "PlazaDerecha": {
+          "$className": "Part",
+          "$properties": {
+            "Anchored": true,
+            "Size": [22, 1.2, 42],
+            "CFrame": [31, 1.9, 568, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+            "Color": [0.733, 0.506, 0.306],
+            "Material": "WoodPlanks"
+          }
         }
       }
     },
     "StarterPlayer": {
+      "$properties": { "LoadCharacterAppearance": false },
       "StarterPlayerScripts": {
         "Client": {
           "$path": "src/client"

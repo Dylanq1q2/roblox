@@ -1,5 +1,7 @@
 --!strict
 local R = require(game:GetService("ReplicatedStorage").Shared.Roles)
+local Outfits = require(game:GetService("ReplicatedStorage").Shared.Outfits)
+local Appearance = require(script.Parent.Appearance)
 local players = game:GetService("Players")
 local remote = game:GetService("ReplicatedStorage"):WaitForChild("Action") :: RemoteEvent
 local function near(p: Player): BasePart?
@@ -8,7 +10,7 @@ local function near(p: Player): BasePart?
 end
 remote.OnServerEvent:Connect(function(p, action)
 	if p:GetAttribute("Loading") then return end
-	if action ~= "Skill" and action ~= "Role" and action ~= "Pet" then return end
+	if action ~= "Skill" and action ~= "Role" and action ~= "Pet" and action ~= "Outfit" then return end
 	local root = near(p)
 	if not root or not p:GetAttribute("Ready") then
 		return
@@ -23,6 +25,11 @@ remote.OnServerEvent:Connect(function(p, action)
 		if workspace:GetAttribute("ReservedRound") then return end
 		if action == "Role" then
 			p:SetAttribute("Role", R.next(role))
+			Appearance.apply(p)
+		end
+		if action == "Outfit" then
+			p:SetAttribute("OutfitMode", Outfits.nextMode(p:GetAttribute("OutfitMode")))
+			Appearance.apply(p)
 		end
 		if action == "Pet" then
 			p:SetAttribute("Pet", not p:GetAttribute("Pet"))

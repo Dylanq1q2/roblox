@@ -1,4 +1,7 @@
 --!strict
+local players = game:GetService("Players")
+players.CharacterAutoLoads = false
+if not require(script.Parent.Deployment)(false) then return end
 local shared = game:GetService("ReplicatedStorage").Shared
 local Events = require(shared.Events)
 local Rules = require(shared.Rules)
@@ -10,6 +13,15 @@ require(script.Parent.Roles)
 local Port = require(script.Parent.Port)
 local generateWorld = require(script.Parent.World)
 local Travel = require(script.Parent.Travel)
+workspace:SetAttribute("ReservedRound", Travel.enabled)
+if Travel.enabled then
+	-- The shared HUD expects this channel, but islands never accept bookings.
+	local board = Instance.new("RemoteEvent")
+	board.Name = "Board"
+	board.Parent = game:GetService("ReplicatedStorage")
+else
+	Port.open()
+end
 local lighting = game:GetService("Lighting")
 local fixedSeed = workspace:GetAttribute("IslandSeed")
 local round = 0
@@ -18,22 +30,25 @@ while true do
 	workspace:SetAttribute("Round", round)
 	workspace:SetAttribute("IslandSeed", fixedSeed)
 	workspace:SetAttribute("Hostility", 0)
+	workspace:SetAttribute("Harvests",0)
 	workspace:SetAttribute("Core", false)
 	workspace:SetAttribute("Beacon", false)
 	workspace:SetAttribute("Phase", "Puerto")
 	workspace:SetAttribute("Weather","Despejado")
 	workspace:SetAttribute("Cycle",0)
-	workspace:SetAttribute("ReservedRound", Travel.enabled)
 	workspace.GlobalWind = Vector3.new(7,0,3)
-	lighting.ClockTime = 12
+	lighting.ClockTime = 17.4
+	lighting.OutdoorAmbient = Color3.fromRGB(144, 151, 165)
 	lighting.FogEnd = 900
 	local group = if Travel.enabled then Travel.arrive() else Port.waitGroup()
+	if #group == 0 then break end
 	if workspace:GetAttribute("Mode")==2 then workspace:SetAttribute("Hostility",61) end
 	task.wait(0.5)
 	local applyWeather = generateWorld()
 	local cleanups = {}
+	local spawnPoint = Port.islandSpawn()
 	for _, p in group do
-		if p.Parent then table.insert(cleanups, Port.deploy(p)) end
+		if p.Parent then table.insert(cleanups, Port.deploy(p, spawnPoint)) end
 	end
 	local matchId = game:GetService("HttpService"):GenerateGUID(false)
 	local start = workspace:GetServerTimeNow()
@@ -83,6 +98,9 @@ while true do
 			task.wait(0.25)
 		end
 	until result
+	for _, p in group do
+		if p.Parent then p:SetAttribute("Ending", true) end
+	end
 	for _, cleanup in cleanups do
 		cleanup()
 	end
@@ -103,8 +121,6 @@ while true do
 	end
 	local anger = workspace:GetAttribute("Hostility")
 	Creatures.clear()
-	workspace.Isla:Destroy()
-	require(script.Parent.Landscape).clear()
 	for _, p in group do
 		if not p.Parent then
 			continue
@@ -121,17 +137,20 @@ while true do
 		p:SetAttribute("MissionCompleted", p:GetAttribute("MissionDay") ~= previousMission)
 		p:SetAttribute("PrizeCoins", p:GetAttribute("Coins") - coins)
 		p:SetAttribute("PrizeXP", p:GetAttribute("XP") - xp)
-		p:SetAttribute("ResultsUntil", workspace:GetServerTimeNow() + 6)
-		p:SetAttribute("Buying", Travel.enabled)
-		task.spawn(function()
-			if p.Parent then
-				p:LoadCharacterAsync()
-			end
-		end)
 	end
+	-- Keep the island under the crew until everyone has seen their result.
+	local untilTime = workspace:GetServerTimeNow() + 6
+	for _, p in group do
+		if p.Parent then p:SetAttribute("ResultsUntil", untilTime) end
+	end
+	task.wait(6)
 	if Travel.enabled then
-		task.wait(6)
 		Travel.returnToPort(group)
 		break
 	end
+	for _, p in group do
+		if p.Parent then Port.returnLocal(p) end
+	end
+	workspace.Isla:Destroy()
+	require(script.Parent.Landscape).clear()
 end

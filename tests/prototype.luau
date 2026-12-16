@@ -29,6 +29,19 @@ assert(not P.canRemove(true, true, false, 10, 17))
 assert(P.support(16,0,function() return 12 end)==12)
 assert(not P.support(16,0,function(x) return if x>16 then 14 else 12 end))
 assert(not P.support(16,0,function() return nil end))
+for _, id in { 10, 11, 31 } do
+	assert(P.stack(id, "Cimiento", 12) == 12)
+	assert(P.stack(id, "Tejado", 20) == 20)
+	assert(P.stack(id, "Pared", 12) == nil)
+end
+for _, base in { "Pared", "Pilar", "Puerta", "Ventana" } do
+	assert(P.stack(13, base, 19) == 19)
+end
+assert(P.stack(8, "Cimiento", 12) == nil)
+assert(P.stack(8, "Tejado", 20) == nil)
+assert(P.stack(8, "Pared", 12) == nil)
+assert(P.stack(14, "Cimiento", 12) == 12)
+assert(P.stack(14, "Pared", 12) == nil)
 local E = require("../src/shared/Encounter")
 assert(not E.awake(4, true, 80) and E.awake(5, true, 0) and E.awake(1, false, 81))
 assert(E.hp(true, 4) > E.hp(true, 1))

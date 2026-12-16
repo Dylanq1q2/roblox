@@ -7,6 +7,12 @@ end
 function M.canRescue(distance: number,self: boolean,medic: boolean,down: boolean): boolean
 	return distance<=10 and not self and medic and down
 end
+
+-- Lives count remaining respawns. A downed explorer keeps only completed nights.
+function M.afterDeath(lives: number, cycle: number, dawn: boolean): (number, number?)
+	if lives > 0 then return lives - 1, nil end
+	return 0, if dawn then 5 else math.clamp(cycle - 1, 0, 4)
+end
 function M.result(alive: number, dawn: boolean, beacon: boolean): string?
 	if alive == 0 then
 		return "Derrota"

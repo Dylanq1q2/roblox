@@ -1,6 +1,17 @@
 --!strict
 -- Non-interactive detail is drawn only around the local explorer.
 local player = game:GetService("Players").LocalPlayer
+local sunset = Instance.new("ColorCorrectionEffect")
+sunset.Name = "LuzDelAlba"
+sunset.Saturation = 0.09
+sunset.TintColor = Color3.fromHex("FFF5E9")
+sunset.Parent = game:GetService("Lighting")
+local function updatePortLight()
+	sunset.Enabled = workspace:GetAttribute("Phase") == "Puerto" and not workspace:GetAttribute("ReservedRound")
+end
+workspace:GetAttributeChangedSignal("Phase"):Connect(updatePortLight)
+workspace:GetAttributeChangedSignal("ReservedRound"):Connect(updatePortLight)
+updatePortLight()
 local Style = require(script.Parent.Style)
 local Events = require(game:GetService("ReplicatedStorage").Shared.Events)
 local filter = RaycastParams.new()
@@ -32,7 +43,7 @@ local ceiling,rain = emitter(Vector3.new(46,1,46),"SquareParticle.png")
 rain.Lifetime = NumberRange.new(0.55)
 rain.Speed = NumberRange.new(55,61)
 rain.Size = NumberSequence.new(0.11)
-rain.Stretch = NumberSequence.new(1.7)
+rain.Squash = NumberSequence.new(-1.7)
 rain.Orientation = Enum.ParticleOrientation.VelocityParallel
 rain.Transparency = NumberSequence.new(0.5)
 rain.Color = ColorSequence.new(Color3.fromHex("BDE7FF"))

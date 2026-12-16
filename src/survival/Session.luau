@@ -11,32 +11,51 @@ local V = require(storage.Shared.Vitals)
 local remote = Instance.new("RemoteEvent")
 remote.Name = "Action"
 remote.Parent = storage
+local Guide = require(storage.Shared.FirstSteps)
 local S = {}
 local last: { [Player]: number } = {}
+local lastHold: { [Player]: number } = {}
 Players.PlayerRemoving:Connect(function(p)
 	last[p] = nil
+	lastHold[p] = nil
 end)
 
-function S.start(p: Player)
+function S.prepare(p: Player)
 	Inventory.reset(p)
-	for i=1,8 do p:SetAttribute("Zone"..i,nil) end
-	p:SetAttribute("Rescued",false)
-	if p:GetAttribute("Supply") then
-		Inventory.trade(p, {}, "Agua limpia")
-		Inventory.trade(p, {}, "Vendaje")
-		p:SetAttribute("Supply", false)
+	for _, key in Guide.flags do
+		p:SetAttribute(key, false)
 	end
-	p:SetAttribute("CraftEnd",nil)
+	p:SetAttribute("ArrivalReward", false)
+	p:SetAttribute("Sheltered", false)
+	for i = 1, 8 do
+		p:SetAttribute("Zone" .. i, nil)
+	end
+	p:SetAttribute("Rescued", false)
+	p:SetAttribute("CraftEnd", nil)
 	p:SetAttribute("Cooldown", 0)
 	p:SetAttribute("Reveal", 0)
 	for _, k in { "Hambre", "Agua", "Energia", "Cordura" } do
 		p:SetAttribute(k, 100)
 	end
-	p:SetAttribute("Temperature",26)
-	p:SetAttribute("Moisture",0)
-	p:SetAttribute("Condition","Estable")
+	p:SetAttribute("Temperature", 26)
+	p:SetAttribute("Moisture", 0)
+	p:SetAttribute("Condition", "Estable")
 	p:SetAttribute("Armadura", 0)
 	p:SetAttribute("Correr", false)
+	p:SetAttribute("HeldSlot", 1)
+end
+
+function S.grantSupply(p: Player)
+	if p:GetAttribute("Playing") and p:GetAttribute("Supply") then
+		Inventory.trade(p, {}, "Agua limpia")
+		Inventory.trade(p, {}, "Vendaje")
+		p:SetAttribute("Supply", false)
+	end
+end
+
+function S.start(p: Player)
+	S.prepare(p)
+	S.grantSupply(p)
 end
 
 function S.body(p: Player): Humanoid?
@@ -48,9 +67,19 @@ function S.body(p: Player): Humanoid?
 end
 
 remote.OnServerEvent:Connect(function(p, action, arg, target, rotation, quantity)
-	if action ~= "Ping" and action ~= "Plan" and action ~= "Slot" and action ~= "Correr" then return end
+	if action ~= "Ping" and action ~= "Plan" and action ~= "Slot" and action ~= "Correr" and action ~= "Hold" then return end
 	local h = S.body(p)
 	if not h or not p:GetAttribute("Agua") then
+		return
+	end
+	if action == "Hold" then
+		if os.clock() - (lastHold[p] or -1) < 0.05 then
+			return
+		end
+		lastHold[p] = os.clock()
+		if typeof(arg) == "number" and arg % 1 == 0 and arg >= 1 and arg <= 5 then
+			p:SetAttribute("HeldSlot", arg)
+		end
 		return
 	end
 	if os.clock() - (last[p] or -1) < 0.12 then
@@ -82,6 +111,12 @@ function S.tick(dark: boolean)
 		end
 		if not p:GetAttribute("Agua") then
 			S.start(p)
+		end
+		if not p:GetAttribute("ArrivalReward") and Guide.nextStep(function(key: string)
+			return p:GetAttribute(key)==true
+		end,workspace:GetAttribute("Cycle") or 0)==8 and Inventory.trade(p,{},"Vendaje") then
+			p:SetAttribute("ArrivalReward",true)
+			remote:FireClient(p,"Pickup","Vendaje · primer refugio")
 		end
 		local moving = h.RootPart.AssemblyLinearVelocity.Magnitude > 1
 		local f, w, e, m, speed = V.tick(

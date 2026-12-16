@@ -14,20 +14,28 @@ Detén la prueba y guarda aparte cualquier cambio manual. Con GitHub Desktop usa
 
 El puerto muestra el avance al próximo nivel y la misión diaria. Sobrevive tres noches en una sola salida para recibir 25 XP extra al terminar, una vez por día UTC. Las noches personales dejan de contar al agotar las vidas. Pulsa Movimiento completo para reducir las animaciones de interfaz durante la sesión. En la isla puedes tocar un consumible de la barra inferior o seleccionar un objeto en la mochila para ver su ficha. Las rarezas son visuales.
 
-Antes de embarcar abre Racha, Ruleta o Cofre en el lateral. Cada premio se puede reclamar una vez por día UTC y por perfil. En modo local los perfiles se reinician al parar Studio. Tienda usa monedas del juego y Robux solo muestra una vista previa.
+Antes de embarcar abre Racha, Ruleta o Cofre en el lateral, o usa Invitar (no disponible en Studio). Cada premio se puede reclamar una vez por día UTC y por perfil. En modo local los perfiles se reinician al parar Studio. Tienda usa monedas del juego y Robux solo muestra una vista previa. En la isla aparece la guía de primeros pasos; Saltar la oculta durante la sesión.
 
 ## Jugar sin publicar
 
 Abre **survival.rbxlx** en Roblox Studio y pulsa Play. El puerto está integrado en ese lugar. El archivo lobby.rbxlx permite probar el puerto independiente y la formación de grupos. Para jugar en Studio usa survival.rbxlx. No hacen falta dos lugares, identificadores ni claves.
 
-1. Elige clase y luciérnaga en el puerto. Usa **Jugar** en el muelle o el botón **JUGAR**. Elige **Individual** para salir ya o **Cooperativo** para reunir a 2–4 personas. Los demás pulsan **Unirse al grupo**. El líder pulsa **Iniciar expedición** cuando todos estén cerca del muelle.
-2. Recoge cocos para la sed y mangos para el hambre. Pulsa Shift, L3 o Correr para alternar la carrera. La primera fila de la mochila permite usar consumibles con las teclas 1–5.
-3. Abre **Mochila** con B, Y del mando o el botón. Selecciona un objeto y luego una casilla libre para moverlo. Elige Usar para consumirlo. Soltar 1 elimina una unidad. Dividir separa media pila en un hueco libre. Ordenar agrupa hasta diez unidades y cambia también los accesos rápidos.
-4. Usa las flechas de la mochila para elegir receta. Pulsa su nombre para fabricar o confirmar la pieza frente al personaje. Gira antes de confirmar. Cierra la mochila para cancelar. Busca terreno despejado fuera del centro. Para desmontar una pieza propia mantén X o cruceta abajo durante dos segundos. No devuelve materiales. Vacía antes el cofre. La baliza queda protegida.
+El puerto se recorre en tercera persona. En móvil horizontal pulsa **Menú** para ver la clase, el aspecto, los premios y los ajustes. [Vista del Puerto del Alba en Studio](docs/puerto-alba.jpg).
+
+1. Elige clase, aspecto y luciérnaga en el puerto. Usa **Jugar** en el muelle o el botón **▶ JUGAR**. Elige **Jugar solo** para salir ya o **Con amigos** para reunir a 2–4 personas. El líder pulsa **¡Zarpar con el equipo!** cuando todos estén cerca del muelle.
+2. En la isla juegas en primera persona con tus manos y el objeto seleccionado visibles. Recoge cocos y frutas para la sed y el hambre. Pulsa Shift, L3 o Correr para alternar la carrera. Las teclas 1–5 o la barra inferior seleccionan el objeto en mano y permiten consumir fruta o medicinas con un toque.
+3. Abre **Mochila** con B, Y del mando o el botón. A la izquierda tienes tus objetos (toca uno y luego otro hueco para moverlo, o usa Comer/Curar/Equipar, Mitad, Ordenar y Soltar 1). A la derecha está **Fabricación** (`⭐ Listo`, `⚒️ Objetos`, `🏗️ Base`).
+4. En **Fabricación**, elige una receta y pulsa **🔨 FABRICAR** o **🏗️ CONSTRUIR**. Al construir pasas al modo 3D en primera persona: apunta al terreno (o encima de una pared para el tejado), pulsa R para girar y clic izquierdo o **✅ Colocar** para confirmar; pulsa clic derecho, B o **× Cancelar** para salir. Busca terreno despejado fuera del centro. Para desmontar una pieza propia mantén X o cruceta abajo durante dos segundos. No devuelve materiales. Vacía antes el cofre. La baliza queda protegida.
 5. Talar sube la hostilidad. Replanta con fibra para reducirla. Al superar el 80 % o durante la quinta noche aparece el Guardián. Mira a la criatura de cerca y usa clic izquierdo, F, R2 o el botón Puños. El tercer golpe seguido al mismo enemigo hace daño doble. Usa Q o L1 para esquivar y R o R1 para bloquear. El núcleo se comparte automáticamente.
 6. Construye la baliza con el núcleo y sobrevive hasta el amanecer. Si llegas al amanecer sin baliza, todavía puedes derrotar al Guardián y construirla. El equipo pierde si agota todas las vidas.
 
 Los resultados y monedas duran mientras siga activo el servidor local. Un kit de agua y vendaje cuesta 20 monedas para la siguiente salida. No hay pagos reales. La sesión de Studio se reinicia al pulsar Stop.
+
+## Reaparición y servidores
+
+Cada vida disponible te permite reaparecer en el campamento de la isla. Si caes sin vidas puedes observar a un compañero y esperar a que te reanime con un vendaje. Cuando termina la expedición, el grupo ve el resultado durante seis segundos antes de volver al puerto.
+
+En local el regreso ocurre en el mismo servidor. El [modo de dos lugares](docs/Pruebas.md#viaje-reservado-experimental) sigue desactivado y pendiente de verificación publicada. En ese modo cada salida solicita una isla reservada para una persona o su grupo de hasta cuatro. El regreso busca un puerto público distinto del inicial con plazas para el grupo. Si no encuentra uno, solicita un puerto reservado nuevo.
 
 ## Generar los archivos desde el repositorio
 

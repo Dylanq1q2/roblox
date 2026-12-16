@@ -31,6 +31,7 @@ local function spawnMob(name: string, pos: Vector3)
 	Instance.new("SpecialMesh",mob).MeshType=Enum.MeshType.Sphere
 	mob:SetAttribute("Home",pos)
 	mob:SetAttribute("State","Patrol")
+	mob:SetAttribute("Creature", true)
 	mob.Position = pos + Vector3.yAxis * (mob.Size.Y / 2)
 	mob.Parent = workspace
 	local function limb(offset: CFrame,size: Vector3,color: Color3)
@@ -115,9 +116,9 @@ remote.OnServerEvent:Connect(function(p, action)
 		if guard then
 			guards[p] = guard
 			p:SetAttribute("Energia", energy)
+			p:SetAttribute("GuardKind", action)
 			p:SetAttribute("GuardUntil", guard.expires)
 			p:SetAttribute("GuardReady", guard.ready)
-			p:SetAttribute("GuardKind", action)
 			if action == "Dodge" then
 				local direction = if h.MoveDirection.Magnitude > 0 then h.MoveDirection else -root.CFrame.LookVector
 				root:ApplyImpulse(direction * root.AssemblyMass * 32)
@@ -145,6 +146,12 @@ remote.OnServerEvent:Connect(function(p, action)
 		end
 	end
 	if not target then
+		for mob in active do
+			if (mob.Position - root.Position).Magnitude <= 14 then
+				remote:FireClient(p, "Miss", true)
+				break
+			end
+		end
 		return
 	end
 	local last = combos[p]
@@ -157,6 +164,11 @@ remote.OnServerEvent:Connect(function(p, action)
 	if active[target] <= 0 then
 		if target.Name == "Guardián" then
 			workspace:SetAttribute("Core", true)
+			for _, player in players:GetPlayers() do
+				if player:GetAttribute("Playing") == true then
+					remote:FireClient(player, "Core", p.DisplayName)
+				end
+			end
 		elseif Inventory.trade(p, {}, E.kinds[target.Name].loot) then
 			p:SetAttribute("Aviso", "+ "..E.kinds[target.Name].loot)
 		end
@@ -185,6 +197,11 @@ function C.tick(n: number, dark: boolean, second: number)
 	if not summoned and E.awake(n, dark, workspace:GetAttribute("Hostility") or 0) then
 		summoned = true
 		spawnMob("Guardián", Landscape.floor(24,0) or Vector3.new(24,12,0))
+		for _, player in players:GetPlayers() do
+			if player:GetAttribute("Playing") == true then
+				remote:FireClient(player, "Boss", "Guardián")
+			end
+		end
 	end
 	if dark and wave ~= n then
 		wave = n
@@ -235,13 +252,21 @@ function C.tick(n: number, dark: boolean, second: number)
 		elseif mob:GetAttribute("State")=="Warning" then
 			mob:SetAttribute("State","Recover")
 			local now = workspace:GetServerTimeNow()
-			local damage = Combat.damage(kind.attack*Match.damage[workspace:GetAttribute("Difficulty") or 2]*(if enraged then 1.4 else 1)
-				*(if workspace:GetAttribute("Weather")=="Luna roja" then 1.5 else 1),now,guards[target])
+			local raw = kind.attack*Match.damage[workspace:GetAttribute("Difficulty") or 2]*(if enraged then 1.4 else 1)
+				*(if workspace:GetAttribute("Weather")=="Luna roja" then 1.5 else 1)
+			local reduced, outcome = Combat.outcome(raw, now, guards[target])
 			local h = S.body(target)
-			if kind.effect~="Salud" then
-				target:SetAttribute(kind.effect,math.max(0,target:GetAttribute(kind.effect)-damage))
-			elseif h then
-				h:TakeDamage(damage*(1-math.min(60,target:GetAttribute("Armadura") or 0)/100))
+			if kind.effect ~= "Salud" or h ~= nil then
+				local applied = reduced
+				if kind.effect ~= "Salud" then
+					target:SetAttribute(kind.effect, math.max(0, (target:GetAttribute(kind.effect) or 0) - applied))
+				elseif h then
+					applied = reduced * (1 - math.min(60, target:GetAttribute("Armadura") or 0) / 100)
+					if applied > 0 then
+						h:TakeDamage(applied)
+					end
+				end
+				remote:FireClient(target, "Defense", mob.Name, math.ceil(applied), outcome, kind.effect)
 			end
 		end
 		if mob:GetAttribute("State")~="Warning" then

@@ -6,6 +6,19 @@ local Match = require("../src/shared/Match")
 local Bag = require("../src/shared/Bag")
 local Events = require("../src/shared/Events")
 local Vitals = require("../src/shared/Vitals")
+for _, lives in Match.lives do
+	local remaining = lives
+	for _ = 1, lives do
+		local nextLives, nights = Match.afterDeath(remaining, 3, false)
+		assert(nextLives == remaining - 1 and nights == nil)
+		remaining = nextLives
+	end
+	local none, completed = Match.afterDeath(remaining, 3, false)
+	assert(none == 0 and completed == 2)
+	assert(Match.result(1, false, false) == nil and Match.result(0, false, false) == "Derrota")
+end
+local _, finalNights = Match.afterDeath(0, 5, true)
+assert(finalNights == 5)
 for _, pace in { 1, 5 } do
 	local dawn = 1200 / pace
 	local elapsed, second = Match.clock(dawn + 2.5, pace)

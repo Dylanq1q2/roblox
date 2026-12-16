@@ -4,6 +4,14 @@
 
 Una brújula de hojas verde agua identifica al grupo. Dos ojos entre las copas indican que la isla está despierta. Repetir estos motivos en el emblema, la baliza y el indicador de hostilidad.
 
+## Puerto del Alba en Studio
+
+![Captura del puerto con la brújula, el embarcadero y los ojos de la isla al fondo](puerto-alba.jpg)
+
+El arco enmarca al vigía de piedra. La hoja dorada apunta hacia arriba en la brújula y el camino verde conduce a la mesa de navegación. El jade de los ojos anticipa el bosque corrupto. El latón de la mochila, los faroles y el botón Jugar señala el camino de salida. En pantallas táctiles horizontales se puede cerrar Menú para dejar visible el arco.
+
+## Referencias de diseño
+
 | Referencia | Composición e interacción |
 |---|---|
 | Portada | Título marfil sobre follaje oscuro. Dos exploradores en primer plano miran hacia el volcán. Mantener el emblema reconocible al recortar a icono cuadrado. |

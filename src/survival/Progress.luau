@@ -46,11 +46,14 @@ function G.load(p: Player)
 	local db = store
 	local data = memory[p.UserId] or P.new()
 	if db then
+		local options = Instance.new("DataStoreGetOptions")
+		options.UseCache = false
 		local ok, saved = retry(function()
-			return db:GetAsync(tostring(p.UserId))
+			return db:GetAsync(tostring(p.UserId), options)
 		end)
+		if not p.Parent then return end
 		if not ok or (saved ~= nil and not P.valid(saved)) then
-			p:SetAttribute("Result", "Error de lectura")
+			p:SetAttribute("Result", "No se pudo leer tu progreso. Vuelve a entrar.")
 			return
 		end
 		if saved == nil and persisted[p.UserId] then
@@ -103,6 +106,7 @@ local random = Random.new()
 local last: { [Player]: number } = {}
 players.PlayerRemoving:Connect(function(p)
 	last[p] = nil
+	if store then memory[p.UserId] = nil end
 end)
 remote.OnServerEvent:Connect(function(p, kind)
 	if workspace:GetAttribute("ReservedRound") then return end

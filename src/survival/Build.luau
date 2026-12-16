@@ -61,7 +61,9 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any, quantity: a
 	local at = Vector3.new(x,height or 0,z)
 	local key = tostring(workspace:GetAttribute("Round")) .. ":" .. x .. ":" .. z .. ":" .. math.round((height or 0)*10)
 	if not height or not P.canPlace(at.Magnitude, (at-root.Position).Magnitude, x*x+z*z>=144, not occupied[key]) then
-		p:SetAttribute("Aviso","Busca suelo libre y estable")
+		p:SetAttribute("Aviso", if x * x + z * z < 144 then "Aléjate un poco del centro"
+			elseif i == 13 and not height then "Apunta encima de una pared o pilar"
+			else "Busca suelo libre y estable")
 		return
 	end
 	local d = P.shape[i - 7]
@@ -99,6 +101,7 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any, quantity: a
 	part:SetAttribute("Structure",true)
 	part:SetAttribute("Health",100)
 	if i==14 then p:SetAttribute("MadeFire",true) end
+	if i==9 or i==10 or i==11 or i==31 then p:SetAttribute("MadeWall",true) end
 	if i==13 then p:SetAttribute("MadeRoof",true) end
 	if i==27 or i==28 then require(script.Parent.Harvest).plot(part,i==28) end
 	if i==29 then
@@ -133,9 +136,17 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any, quantity: a
 		remove.Triggered:Connect(function(user)
 			local h = user.Character and user.Character:FindFirstChildOfClass("Humanoid")
 			if not h or h.Health <= 0 or not h.RootPart or not part.Parent then return end
-			if part:GetAttribute("Supported") then return end
+			if part:GetAttribute("Supported") then
+				user:SetAttribute("Aviso", "Quita primero lo que apoya encima")
+				return
+			end
 			if not P.canRemove(user == p, user:GetAttribute("Playing") == true,
 				part:GetAttribute("Stored") == true, (h.RootPart.Position - part.Position).Magnitude, i) then
+				if user ~= p then
+					user:SetAttribute("Aviso", "Solo quien lo construyó puede desmontarlo")
+				elseif part:GetAttribute("Stored") then
+					user:SetAttribute("Aviso", "Vacía el cofre primero")
+				end
 				return
 			end
 			occupied[key] = nil
@@ -169,6 +180,21 @@ return function(p: Player, root: BasePart, i: any, pos: any, r: any, quantity: a
 		light.Range = 28
 		if i == 14 then
 			Instance.new("Fire", part)
+		else
+			part.Material = Enum.Material.WoodPlanks
+			part.Color = Color3.fromHex("124240")
+			local scenery = require(script.Parent.Scenery)
+			for i = 0, 3 do
+				scenery.compass(part,pose*CFrame.Angles(0,i*math.pi/2,0)*CFrame.new(0,3.55,1.05),0.84)
+			end
+			local crown = Instance.new("Part")
+			crown.Name = "Núcleo"
+			crown.Anchored, crown.CanCollide, crown.CanTouch, crown.CanQuery = true,false,false,false
+			crown.Size = Vector3.one * 1.65
+			crown.CFrame = pose * CFrame.new(0,6.45,0) * CFrame.Angles(0.78,0,0.62)
+			crown.Material, crown.Color = Enum.Material.Neon, light.Color
+			crown.Parent = part
+			light.Parent = crown
 		end
 	elseif i == 15 then
 		require(script.Parent.Storage).attach(part)

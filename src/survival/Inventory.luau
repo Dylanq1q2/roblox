@@ -1,9 +1,12 @@
 --!strict
 local B = require(game:GetService("ReplicatedStorage").Shared.Bag)
+local View = require(game:GetService("ReplicatedStorage").Shared.StorageView)
 local I = {}
 local bags: { [Player]: B.Bag } = {}
+local views: { [Player]: View.State } = {}
 game:GetService("Players").PlayerRemoving:Connect(function(p)
 	bags[p] = nil
+	views[p] = nil
 end)
 local function sync(p: Player)
 	local bag = bags[p]
@@ -17,13 +20,15 @@ local function sync(p: Player)
 	p:SetAttribute("Capacity",B.capacity(bag))
 	p:SetAttribute("Armadura",armor)
 	for i = 1, 25 do
-		local stack = bags[p][i]
+		local stack = bag[i]
+		p:SetAttribute("Stack" .. i, View.update(views[p], i, stack))
 		p:SetAttribute("Slot" .. i, if stack then stack.name else nil)
 		p:SetAttribute("Count" .. i, if stack then stack.count else nil)
 	end
 end
 function I.reset(p: Player)
 	bags[p] = {}
+	views[p] = views[p] or View.new()
 	sync(p)
 end
 function I.trade(p: Player, cost: B.Cost, item: string?): boolean
@@ -40,12 +45,13 @@ function I.tool(p: Player,name: string): boolean
 	sync(p)
 	return true
 end
-function I.exchange(p: Player,storage: B.Bag,index: number,deposit: boolean): boolean
+function I.exchange(p: Player, storage: B.Bag, chestView: View.State, index: number, deposit: boolean, expected: string): View.Result
 	local bag = bags[p]
-	if not bag or not p:GetAttribute("Playing") then return false end
-	local ok = if deposit then B.transfer(bag,storage,index) else B.transfer(storage,bag,index)
-	if ok then sync(p) end
-	return ok
+	if not bag or not p:GetAttribute("Playing") then return "Changed" end
+	local result = if deposit then View.transfer(bag, storage, views[p], index, expected)
+		else View.transfer(storage, bag, chestView, index, expected)
+	if result == "Moved" then sync(p) end
+	return result
 end
 local function valid(n: any,limit: number): boolean
 	return typeof(n) == "number" and n % 1 == 0 and n >= 1 and n <= limit
@@ -99,7 +105,7 @@ function I.use(p: Player, h: Humanoid, slot: any, target: any)
 		local bonus = B.food[item]
 		p:SetAttribute("Hambre", math.min(100, p:GetAttribute("Hambre") + bonus[1]))
 		p:SetAttribute("Agua", math.min(100, p:GetAttribute("Agua") + bonus[2]))
-		p:SetAttribute("Ate",true)
+		if bonus[1]>0 then p:SetAttribute("Ate",true) end
 		if item=="Agua turbia" then p:SetAttribute("Cordura",math.max(0,p:GetAttribute("Cordura")-12)) end
 		if item=="Elixir" then p:SetAttribute("Cordura",100) end
 		if item=="Tónico" then p:SetAttribute("Energia",100) end

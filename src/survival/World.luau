@@ -104,7 +104,7 @@ local function resource(tile: Part, base: CFrame, item: string)
 	local holds: {[Player]: number} = setmetatable({}, {__mode="k"}) :: any
 	prompt.PromptButtonHoldBegan:Connect(function(player)
 		local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		if player:GetAttribute("Playing") and h and h.RootPart and (h.RootPart.Position-anchor.WorldPosition).Magnitude <= 11 then
+		if player:GetAttribute("Playing") and h and h.RootPart and (h.RootPart.Position-anchor.WorldPosition).Magnitude <= prompt.MaxActivationDistance + 4 then
 			holds[player] = os.clock()
 		end
 	end)
@@ -170,6 +170,8 @@ local function resource(tile: Part, base: CFrame, item: string)
 end
 
 return function()
+	local preview = workspace:FindFirstChild("VistaPreviaPuerto")
+	if preview then preview:Destroy() end
 	local seed = workspace:GetAttribute("IslandSeed") or Random.new():NextInteger(1, 2147483646)
 	local tiles = Island.generate(seed)
 	workspace:SetAttribute("IslandSeed", seed)

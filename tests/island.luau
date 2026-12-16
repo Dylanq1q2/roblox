@@ -1,5 +1,14 @@
 --!strict
 local Island = require("../src/shared/Island")
+local Plans = require("../src/shared/Plans")
+local landmarks = {
+	{ -103, 159 },
+	{ -183, 0 },
+	{ 0, -200 },
+	{ -316, 0 },
+	{ 316, 0 },
+	{ 61, 112 },
+}
 local previous = ""
 for seed = 1, 100 do
 	local tiles = Island.generate(seed)
@@ -71,5 +80,27 @@ for seed = 1, 100 do
 	end
 	for biome in biomes do assert(accessible[biome],biome.." sin ruta "..seed) end
 	assert(reached[-700] and reached[200] and reached[-200])
+	local probe = function(px: number, pz: number): number?
+		return Island.sample(seed, px, pz)
+	end
+	local validBeaconSpots = 0
+	for gx = -24, 24, 8 do
+		for gz = -24, 24, 8 do
+			if gx * gx + gz * gz >= 144 and Plans.support(gx, gz, probe) == 12 then
+				local clear = true
+				for _, mark in landmarks do
+					local dx, dz = gx - mark[1], gz - mark[2]
+					if math.sqrt(dx * dx + dz * dz) <= 40 then
+						clear = false
+						break
+					end
+				end
+				if clear then
+					validBeaconSpots += 1
+				end
+			end
+		end
+	end
+	assert(validBeaconSpots >= 4, "Sin punto accesible de Baliza en semilla " .. seed)
 end
 print("100 islas reproducibles y conectadas")

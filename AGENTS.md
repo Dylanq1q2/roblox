@@ -14,3 +14,7 @@ Trabaja en la copia existente. Lee README.md, docs/GDD.md y docs/Alpha.md antes 
 ## Validación
 
 Ejecuta los comandos del README desde la raíz y amplía tests/ al cambiar reglas. Mantén fuera de Git las compilaciones de Studio. Comprueba los cambios de interacción en Studio con un jugador y con cuatro clientes, incluidos controles táctiles y mando. Para teletransportes usa una experiencia de prueba publicada con permiso. Indica qué pruebas no se pudieron ejecutar y por qué.
+
+## Colaboración con Gemini
+
+Cuando Dylan pida trabajar con Gemini, ella coordina desde [Encargos](docs/equipo/Encargos.md). Lee también [Respuestas](docs/equipo/Respuestas.md) y evita repetir encargos ya atendidos. Codex añade allí el identificador del encargo, resultado, archivos, comprobaciones y pendientes. Respeta las rutas asignadas y la petición actual de Dylan. Deja las decisiones de reparto y cierre a Gemini.

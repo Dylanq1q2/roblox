@@ -19,10 +19,21 @@ local effect = Instance.new("ColorCorrectionEffect", lighting)
 local Audio = require(script.Parent.Audio)
 local event = game:GetService("ReplicatedStorage"):WaitForChild("Action",15)
 if event and event:IsA("RemoteEvent") then
-	event.OnClientEvent:Connect(function(kind,_,value)
+	event.OnClientEvent:Connect(function(kind,_,value,extra)
 		if kind=="Reward" and type(value)=="string" and string.sub(value,1,1)=="+" then Audio.play("Reward",1.85) end
 		if kind=="Hit" then Audio.play("Impact",if value==0 then 0.7 else 1.1) end
 		if kind=="Pickup" then Audio.play("Gather",1.23) end
+		if kind=="Defense" then
+			if extra=="Dodge" then
+				Audio.play("Select",1.6)
+			elseif extra=="Block" then
+				Audio.play("Impact",1.5)
+			else
+				Audio.play("Impact",0.65)
+			end
+		end
+		if kind=="Boss" then Audio.play("Impact",0.55) end
+		if kind=="Core" then Audio.play("Reward",1.5) end
 	end)
 end
 local function update()

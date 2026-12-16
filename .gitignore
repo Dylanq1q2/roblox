@@ -1,3 +1,5 @@
 /*.rbxl
 /*.rbxlx
 /*.rbxlx.lock
+__pycache__/
+*.pyc
